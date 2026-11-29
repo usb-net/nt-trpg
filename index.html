@@ -180,6 +180,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 <div class="wrap">
   <nav>
     <a href="./" aria-current="page">総合ページ</a>
+    <a href="logs.html">セッションログ</a>
     <a href="board.html">シナリオ候補</a>
     <a href="https://usb-net.github.io/TRPG/" target="_blank" rel="noopener">TRPG案内 ↗</a>
     <a href="https://usb-net.github.io/TRPG/CSdraft.html" target="_blank" rel="noopener">キャラシ下書き帳 ↗</a>
@@ -329,6 +330,11 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 
     var n = 0;
     sections.forEach(function (s, idx) {
+      // セッションログは別ページ（logs.html）で表示する
+      if (s.h === "セッションログ・ココフォリア部屋") {
+        h += '<section class="panel ' + COLORS[n++ % COLORS.length] + '"><h2>セッションログ</h2><p>これまでのログとココフォリア部屋は別ページにまとめている。</p><a class="btn" href="logs.html">セッションログを開く</a></section>';
+        return;
+      }
       if (idx === 0 && !s.other) {
         var hh = hero(s);
         if (hh) { h += hh; return; }

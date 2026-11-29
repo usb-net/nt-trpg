@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>セッションログ｜NT卓</title>
+<style>
+:root {
+  --bg: #0e1016;
+  --panel: #171a23;
+  --panel-2: #1d212c;
+  --line: #2a2f3d;
+  --fg: #ecebe6;
+  --muted: #8f93a6;
+  --accent: #7fb2ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(ellipse 70% 40% at 15% -5%, rgba(127, 178, 255, .16), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 95% 0%, rgba(199, 155, 255, .14), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--fg);
+  font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  padding: 0 14px 64px;
+}
+.wrap { max-width: 960px; margin: 0 auto; }
+
+/* ナビ：上部に固定 */
+nav {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 14px 0; margin-bottom: 8px;
+  background: linear-gradient(var(--bg) 70%, transparent);
+}
+nav a {
+  padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line);
+  color: var(--muted); text-decoration: none; font-size: 13px; background: rgba(23, 26, 35, .8);
+}
+nav a:hover { color: var(--fg); border-color: #3d4458; }
+nav a[aria-current="page"] { color: #0d1320; border-color: var(--accent); background: var(--accent); font-weight: bold; }
+
+/* 見出し */
+header { margin: 18px 0 26px; }
+.kicker { font-size: 12px; letter-spacing: .25em; color: var(--accent); font-weight: bold; }
+h1 { font-size: 34px; line-height: 1.25; margin: 4px 0 10px; letter-spacing: .04em; }
+h1 .mark {
+  background: linear-gradient(90deg, #7fb2ff, #c79bff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { color: var(--muted); font-size: 14px; margin: 0; }
+.lead p { margin: 0; }
+
+/* セクション：色ごとに左の帯と見出しの印を変える */
+.panel {
+  --c: var(--accent);
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 20px 18px 24px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.panel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+.panel h2 {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 18px; margin: 0 0 14px; letter-spacing: .03em;
+}
+.panel h2::before {
+  content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c);
+  box-shadow: 0 0 12px var(--c);
+}
+.c-blue   { --c: #7fb2ff; }
+.c-violet { --c: #c79bff; }
+.c-teal   { --c: #5fd4c4; }
+.c-amber  { --c: #f2b66d; }
+.c-pink   { --c: #ff8fb3; }
+.c-green  { --c: #7ddf9a; }
+
+p { margin: 0 0 8px; }
+p:last-child { margin-bottom: 0; }
+.note {
+  color: var(--muted); font-size: 13px;
+  background: var(--panel-2); border-radius: 0; padding: 8px 12px; margin-bottom: 12px;
+}
+ul { margin: 0; padding-left: 1.2em; }
+li { margin: 3px 0; }
+li::marker { color: var(--c, var(--accent)); }
+a { color: var(--accent); word-break: break-all; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 表 */
+.tbl { border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; vertical-align: top; }
+th {
+  background: var(--panel-2); color: var(--muted); font-weight: bold; font-size: 12px;
+  letter-spacing: .05em; white-space: nowrap; border-bottom: 1px solid var(--line);
+}
+tbody tr + tr td { border-top: 1px solid var(--line); }
+tbody tr:hover td { background: rgba(255, 255, 255, .025); }
+td:first-child { font-weight: bold; }
+td a { font-size: 13px; }
+td.dim { color: #555b6e; }
+.pill {
+  display: inline-block; padding: 0 10px; border-radius: 99px; font-size: 12px; font-weight: bold;
+  border: 1px solid var(--c, var(--accent)); color: var(--c, var(--accent)); white-space: nowrap;
+}
+
+/* 次回卓：大きく見せる */
+.hero { --c: #7fb2ff; background: linear-gradient(135deg, #1c2438 0%, #1e1a30 100%); border-color: #34405e; padding: 22px 24px 22px 28px; }
+.hero::before { width: 5px; background: linear-gradient(#7fb2ff, #c79bff); }
+.hero .label { font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+.hero .title { font-size: 28px; font-weight: bold; line-height: 1.35; margin: 2px 0 12px; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hero .chip {
+  padding: 3px 12px; border-radius: 99px; font-size: 13px;
+  background: rgba(127, 178, 255, .14); color: #cfe0ff; border: 1px solid rgba(127, 178, 255, .35);
+}
+.hero .chip.warn { background: rgba(242, 182, 109, .14); color: #ffd9a6; border-color: rgba(242, 182, 109, .4); }
+.hero .cond { color: var(--fg); font-size: 14px; margin-bottom: 16px; }
+.hero .cond b { color: var(--muted); font-weight: normal; margin-right: 6px; }
+.hero .cond .sub { margin: 4px 0 0; padding-left: 1.2em; }
+ul.sub { margin: 2px 0 4px; }
+.hero .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.linkcard {
+  display: block; padding: 12px 14px; border-radius: 0; text-decoration: none;
+  background: rgba(14, 16, 22, .55); border: 1px solid #34405e;
+}
+.linkcard:hover { border-color: var(--accent); text-decoration: none; }
+.linkcard .t { display: block; color: var(--fg); font-weight: bold; font-size: 14px; }
+.linkcard .t::after { content: " ↗"; color: var(--accent); }
+.linkcard .u { display: block; color: var(--accent); font-size: 12px; word-break: break-all; margin-top: 2px; }
+
+.btn {
+  display: inline-block; margin-top: 4px; padding: 10px 22px; border-radius: 0; font-weight: bold;
+  background: linear-gradient(90deg, #7fb2ff, #a99bff); color: #0d1320; text-decoration: none; word-break: normal;
+}
+.btn:hover { text-decoration: none; filter: brightness(1.08); }
+.err { color: #ff9a9a; }
+.codebox { position: relative; margin-top: 8px; border: 1px solid var(--line); background: #0b0d12; }
+.codebox pre {
+  margin: 0; padding: 44px 14px 14px; max-height: 420px; overflow: auto;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6;
+  white-space: pre-wrap; word-break: break-all; color: #d6d8e2;
+}
+.copybtn {
+  position: absolute; top: 8px; right: 8px; padding: 6px 16px; border: 0; border-radius: 0; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: bold; background: linear-gradient(90deg, #7fb2ff, #a99bff); color: #0d1320;
+}
+.copybtn:hover { filter: brightness(1.08); }
+footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: center; }
+
+/* スマホでは表をカード状に */
+@media (max-width: 640px) {
+  h1 { font-size: 28px; }
+  .hero .title { font-size: 24px; }
+  .panel { padding: 16px 14px 16px 18px; }
+  .tbl { border: 0; border-radius: 0; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody tr { border: 1px solid var(--line); border-radius: 0; padding: 8px 12px; margin-bottom: 8px; background: var(--panel-2); }
+  tbody tr + tr td { border-top: 0; }
+  td { padding: 2px 0; }
+  td:first-child { font-size: 15px; }
+  td:not(:first-child)[data-k]::before { content: attr(data-k) "："; color: var(--muted); font-size: 12px; font-weight: normal; }
+  td.dim { display: none; }
+}
+
+/* セッションログ：カード一覧 */
+.loglist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.logcard {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  background: var(--panel-2); border: 1px solid var(--line); padding: 16px 16px 14px 20px; overflow: hidden;
+}
+.logcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--accent)); }
+.logcard .lt { font-size: 16px; font-weight: bold; line-height: 1.5; margin: 0; }
+.logcard .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.logcard .tag { font-size: 11.5px; padding: 0 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.logcard .tag.spoil { border-color: rgba(255, 143, 179, .5); color: #ffb3c9; }
+.logcard .tag.live { border-color: rgba(125, 223, 154, .5); color: #a9f0bf; }
+.logcard .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.logcard .acts a {
+  padding: 7px 14px; font-size: 13px; font-weight: bold; text-decoration: none; word-break: normal;
+  border: 1px solid #34405e; color: var(--fg); background: rgba(14, 16, 22, .55);
+}
+.logcard .acts a.main { background: linear-gradient(90deg, #7fb2ff, #a99bff); color: #0d1320; border-color: transparent; }
+.logcard .acts a:hover { filter: brightness(1.1); text-decoration: none; }
+.logcard .acts .none { font-size: 12.5px; color: #555b6e; padding: 7px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="./">総合ページ</a>
+    <a href="logs.html" aria-current="page">セッションログ</a>
+    <a href="board.html">シナリオ候補</a>
+    <a href="https://usb-net.github.io/TRPG/" target="_blank" rel="noopener">TRPG案内 ↗</a>
+    <a href="https://usb-net.github.io/TRPG/CSdraft.html" target="_blank" rel="noopener">キャラシ下書き帳 ↗</a>
+  </nav>
+  <header>
+    <div class="kicker">SESSION LOGS</div>
+    <h1><span class="mark">セッション</span>ログ</h1>
+    <p class="lead">これまでの卓のリプレイ・ログと、ココフォリア部屋の一覧。未通過のシナリオはネタバレに注意。</p>
+  </header>
+  <main id="main"><p class="lead">読み込み中…</p></main>
+  <footer>この一覧は README.md の「セッションログ・ココフォリア部屋」の表を表示している。追加・修正は README.md の表を編集する。</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SECTION = "セッションログ・ココフォリア部屋";
+  var COLORS = ["#c79bff", "#5fd4c4", "#f2b66d", "#ff8fb3", "#7ddf9a", "#7fb2ff"];
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function cells(line) {
+    return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return c.trim(); });
+  }
+  function url(s) { var m = String(s).match(/https:\/\/[^\s|）)]+/); return m ? m[0] : ""; }
+
+  function render(md) {
+    var lines = md.replace(/\r/g, "").split("\n"), i = 0, inSec = false, notes = [], rows = [];
+    for (; i < lines.length; i++) {
+      var l = lines[i];
+      if (/^## /.test(l)) { if (inSec) break; inSec = l.slice(3).trim() === SECTION; continue; }
+      if (!inSec) continue;
+      if (/^> /.test(l)) notes.push(l.slice(2));
+      if (/^\|/.test(l)) {
+        var c = cells(l);
+        if (c.every(function (x) { return /^:?-+:?$/.test(x); })) continue;
+        rows.push(c);
+      }
+    }
+    if (!rows.length) return '<p class="err">一覧が見つかりませんでした。</p>';
+    rows.shift();
+    var h = notes.map(function (n) { return '<p class="note">' + esc(n) + "</p>"; }).join("");
+    h += '<div class="loglist">' + rows.map(function (r, k) {
+      var name = r[0] || "", log = url(r[1] || ""), room = url(r[2] || "");
+      var tags = [];
+      if (/ネタバレ/.test(name)) tags.push('<span class="tag spoil">ネタバレ注意</span>');
+      if (!log && room) tags.push('<span class="tag live">進行中</span>');
+      if (/KPレス/.test(name)) tags.push('<span class="tag">KPレス</span>');
+      var acts = "";
+      if (log) acts += '<a class="main" href="' + esc(log) + '" target="_blank" rel="noopener noreferrer">ログを読む ↗</a>';
+      if (room) acts += '<a href="' + esc(room) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋 ↗</a>';
+      if (!acts) acts = '<span class="none">リンクなし</span>';
+      return '<article class="logcard" style="--c:' + COLORS[k % COLORS.length] + '"><p class="lt">' + esc(name) + "</p>" +
+        (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") + '<div class="acts">' + acts + "</div></article>";
+    }).join("") + "</div>";
+    return '<section class="panel c-violet"><h2>ログ一覧</h2>' + h + "</section>";
+  }
+
+  fetch("README.md?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+    .then(function (md) { document.getElementById("main").innerHTML = render(md); })
+    .catch(function () {
+      document.getElementById("main").innerHTML = '<p class="err">読み込みに失敗しました。再読み込みしてください。</p>';
+    });
+})();
+</script>
+</body>
+</html>

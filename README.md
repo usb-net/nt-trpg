@@ -109,7 +109,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | シナリオ・内容 | ログ | ココフォリア部屋 |
 | --- | --- | --- |
 | 孤独の密室（20日から） |  | https://ccfolia.com/rooms/4l2KQLyFD |
-| フカシカ▲▲▲（KPレス／斑・業・蛍） | https://usb-net.github.io/TRPG/fukashika_replay.html |  |
+| フカシカ▲▲▲（KPレス／斑・業・蛍）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/fukashika_replay.html |  |
 | 黒の家、サウスウィック家の7つの席（斑、景）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html |  |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |

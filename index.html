@@ -228,7 +228,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     var h = '<section class="panel hero"><div class="label">' + esc(sec.h) + "</div>";
     h += '<div class="title">' + esc(kv["シナリオ"]) + "</div>";
     if (kv["状況"]) {
-      h += '<div class="chips">' + kv["状況"].split(/[／\/]/).map(function (c, i) {
+      h += '<div class="chips">' + kv["状況"].split(/／/).map(function (c, i) {
         return '<span class="chip' + (i === 0 ? " warn" : "") + '">' + esc(c.trim()) + "</span>";
       }).join("") + "</div>";
     }

@@ -12,7 +12,7 @@
 
 - KP：蛍／PL：發・景・斑・昏／見学：翠（通過済み）
 - 日程：11/20、11/27、11/28、12/1（12/2の0時半から）、12/7（23時から）の5回で完走。
-- ログ（全タブ・秘匿含む／ネタバレ注意）：https://usb-net.github.io/nt-trpg/logs/kodoku_all.html （タブ別のファイルはKPの蛍さんがBANDに投稿済み。時間入りのメモ帳版も頼めばもらえる）真相・ネタバレはココフォリア部屋の情報タブにある（未通過者は注意）。
+- ログ（全タブ・秘匿含む／ネタバレ注意）：https://usb-net.github.io/nt-trpg/logs/kodoku_all.html （タブ別のファイルはKPの蛍さんがBANDに投稿済み。時間入りのメモ帳版も頼めばもらえる）。真相・ネタバレはココフォリア部屋の情報タブにある（未通過者は注意）。
 - 待機中に流れていた曲：kikuo「てんしょうてんしょう」（カラオケ版） https://youtu.be/WhRBeW8IOgs
 - ココフォリア部屋：https://ccfolia.com/rooms/4l2KQLyFD
 - シナリオURL：https://booth.pm/ja/items/3431447

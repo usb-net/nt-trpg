@@ -249,7 +249,8 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
       var name = r[0] || "", log = url(r[1] || ""), room = url(r[2] || "");
       var tags = [];
       if (/ネタバレ/.test(name)) tags.push('<span class="tag spoil">ネタバレ注意</span>');
-      if (!log && room) tags.push('<span class="tag live">進行中</span>');
+      if (!log && room && !/完走|終了|済/.test(name)) tags.push('<span class="tag live">進行中</span>');
+      if (/完走|終了|済/.test(name)) tags.push('<span class="tag">終了</span>');
       if (/KPレス/.test(name)) tags.push('<span class="tag">KPレス</span>');
       var acts = "";
       if (log) acts += '<a class="main" href="' + esc(log) + '" target="_blank" rel="noopener noreferrer">ログを読む ↗</a>';

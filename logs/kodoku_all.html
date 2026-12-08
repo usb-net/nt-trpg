@@ -5,7 +5,7 @@
 body{background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;font-size:15px;line-height:1.85;-webkit-text-size-adjust:100%}
 #bar{position:sticky;top:0;z-index:10;background:rgba(24,25,28,.96);border-bottom:1px solid #4a1210;backdrop-filter:blur(6px);padding:10px 16px 8px}
 #bar h1{font-size:15px;font-weight:600;color:#e8e8e8;letter-spacing:.03em;margin-bottom:6px}
-.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+
 .filters{display:flex;flex-wrap:wrap;gap:4px}
 .f{font-size:12px;color:#ccc;background:#2c2e33;border:1px solid #3b3e44;border-radius:4px;padding:1px 8px;cursor:pointer;user-select:none;white-space:nowrap}
 .f input{margin-right:4px;vertical-align:-1px}
@@ -51,12 +51,21 @@ mark{background:#7a6a1c;color:#fff;border-radius:2px}
 mark.cur{background:#e0b400;color:#000}
 .hide{display:none}
 #top{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border-radius:50%;border:1px solid #444;background:#2c2e33;color:#ccc;font-size:14px;cursor:pointer;opacity:.85}
-@media (max-width:640px){body{font-size:14px}#log{padding:12px 8px 100px}.m.other,.m.watch{margin-left:16px}.m.secret{margin-left:8px}#q{width:110px}}
+@media (max-width:640px){body{font-size:14px}.seg{flex:1}#log{padding:12px 8px 100px}.m.other,.m.watch{margin-left:16px}.m.secret{margin-left:8px}}
+
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.seg{display:flex;border:1px solid #3b3e44;border-radius:6px;overflow:hidden;flex:0 1 320px}
+.seg button{flex:1;font:inherit;font-size:13px;white-space:nowrap;background:#2c2e33;color:#bbb;border:0;border-right:1px solid #3b3e44;padding:4px 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#6c1a16;color:#fff;font-weight:600}
+.raw{white-space:nowrap}
+.filters{margin-bottom:6px}
+.tools button{white-space:nowrap}
+#q{flex:1;min-width:0}
+.tools{max-width:420px}
 </style></head><body>
 <header id="bar"><h1>【CoC】【NT】孤独の密室【E_3_I_1】[all]</h1>
-<div class="ctl"><div class="filters"><label class="f"><input type="checkbox" data-t="0" checked>メイン<small>1650</small></label><label class="f"><input type="checkbox" data-t="1" checked>情報<small>24</small></label><label class="f"><input type="checkbox" data-t="2" checked>雑談<small>1277</small></label><label class="f"><input type="checkbox" data-t="3" checked>観戦<small>214</small></label><label class="f"><input type="checkbox" data-t="4" checked>五十嵐＊斑せんせ<small>145</small></label><label class="f"><input type="checkbox" data-t="5" checked>リュカ＊こんさま<small>274</small></label><label class="f"><input type="checkbox" data-t="6" checked>相原＊發さん<small>161</small></label><label class="f"><input type="checkbox" data-t="7" checked>高＊景さん<small>53</small></label><label class="f"><input type="checkbox" data-t="8" checked>お祓い<small>20</small></label><label class="f"><input type="checkbox" data-t="9" checked>秘匿(わんこ蛍..,昏)<small>1</small></label><label class="f"><input type="checkbox" data-t="10" checked>秘匿(わんこ蛍..,匿名さん)<small>3</small></label></div>
-<div class="tools"><button id="mainonly">メインのみ</button><button id="all">全部</button><button id="secretonly">秘匿のみ</button><a class="raw" href="kodoku_all_raw.html">元のログ</a>
-<input id="q" type="search" placeholder="ログ内検索"><span id="hit"></span><button id="prev">↑</button><button id="next">↓</button></div></div></header>
+<div class="ctl"><div class="seg" role="tablist"><button id="mainonly" role="tab">メイン</button><button id="all" role="tab">全部</button><button id="secretonly" role="tab">秘匿</button></div><a class="raw" href="kodoku_all_raw.html">元のログ</a></div><div class="filters"><label class="f"><input type="checkbox" data-t="0" checked>メイン<small>1650</small></label><label class="f"><input type="checkbox" data-t="1" checked>情報<small>24</small></label><label class="f"><input type="checkbox" data-t="2" checked>雑談<small>1277</small></label><label class="f"><input type="checkbox" data-t="3" checked>観戦<small>214</small></label><label class="f"><input type="checkbox" data-t="4" checked>五十嵐＊斑せんせ<small>145</small></label><label class="f"><input type="checkbox" data-t="5" checked>リュカ＊こんさま<small>274</small></label><label class="f"><input type="checkbox" data-t="6" checked>相原＊發さん<small>161</small></label><label class="f"><input type="checkbox" data-t="7" checked>高＊景さん<small>53</small></label><label class="f"><input type="checkbox" data-t="8" checked>お祓い<small>20</small></label><label class="f"><input type="checkbox" data-t="9" checked>秘匿(わんこ蛍..,昏)<small>1</small></label><label class="f"><input type="checkbox" data-t="10" checked>秘匿(わんこ蛍..,匿名さん)<small>3</small></label></div><div class="tools"><input id="q" type="search" placeholder="ログ内検索"><span id="hit"></span><button id="prev">↑</button><button id="next">↓</button></div></header>
 <main id="log"><div class="m main t0" style="--c:#cfcfcf;--cd:#333333"><div class="hd"><span class="nm">KP</span></div><div class="tx">【シナリオ開始前にご案内】<br><br>▼当シナリオは非常に理不尽の多いシナリオとなります。ご注意くださいませ。<br><br>▼当シナリオに限り、KPは探索者の味方ではありません。敵でもありません。ただの使者たるのみ、ゲームメイクをする存在となります。<br>どうぞ、KPは上手にお使いくださいませ。<br><br>▼また、当シナリオの探索結果は全て個人当ての秘匿にお送りいたします。秘匿タブは他の方には見えません。<br>その結果を開示するか、開示しないかはあなた次第。どうぞご自由に。<br><br><br><br>▼御心のままに。己の生き様に従い。<br>　生きてこの部屋を出ていけますよう<br>　お祈り申し上げます。</div></div><div class="m info t1" style="--c:#cfcfcf;--cd:#333333"><div class="hd"><span class="nm">KP</span><span class="tab">情報</span></div><div class="tx">【お願い】<br><br>▼当シナリオはKPの処理が凄まじく多いので、順次処理を行います。ちょっと待っててね。<br><br>▼全員で一箇所ずつ見なくても良いです。KPへの気遣いは探索結果の配布を待つ程度だけでOKです。KP大変だから一緒に動こうか～は全然不要なので、好きに動けオラ<br><br>▼PL喧嘩しないでね（しないだろうけど）<br>▼探索者は喧嘩していいです（大いにしろ）</div></div><div class="m info t1 cont" style="--c:#cfcfcf;--cd:#333333"><div class="tx">▼その他、KPが一部探索者の情報に手を入れる場合があります。告知後に行いますが手動での修正はしないようよろしくお願いいたします。</div></div><div class="m info t1 cont" style="--c:#cfcfcf;--cd:#333333"><div class="tx">【追記】<br>△一部判定において、特別なルールが採用されている場合があります<br><br>△確定・回避不可などのイベント発生時、どんな技能や状況を用いても確定の処理となる場合があります<br><br>△それらを除き、RPや宣言によっては補正を適宜与える場合があります。</div></div><div class="m info t1 cont" style="--c:#cfcfcf;--cd:#333333"><div class="tx">【ハウスルールの中で一番大事な野忘れてた】<br><br>このKPは情報について連投する場合があるので、KPの発言終了は　/　で判断してね。<br><br>例：～～と、あなた達は目を覚ましたのでした。/<br><br>↑RPしていいよ合図！</div></div><div class="m main t0" style="--c:#cfcfcf;--cd:#333333"><div class="hd"><span class="nm">KP</span></div><div class="tx">ピンポンパンポン。<br>此度はお集まりいただきありがとうございます。まず簡単な探索者の紹介を行いましょう。<br>運試しも兼ねて全員1d100を振り、大きい順番でやりましょう。<br>・名前（よみかた）<br>・どんな人間か、の簡素な紹介。仕事や性格。など。</div></div><div class="m main t0" style="--c:#9ebcb0;--cd:#2d775a"><div class="hd"><span class="nm">リュカ・モロー</span></div><div class="tx">'1D100  <br>
 <span class="dice ">(1D100) ＞ 32</span></div></div><div class="m main t0" style="--c:#bc94c6;--cd:#743285"><div class="hd"><span class="nm">高 天佁</span></div><div class="tx">"1D100  <br>
 <span class="dice ">(1D100) ＞ 34</span></div></div><div class="m main t0" style="--c:#ea7099;--cd:#a71043"><div class="hd"><span class="nm">相原悠仁</span></div><div class="tx">"1D100  <br>
@@ -325,13 +334,18 @@ mark.cur{background:#e0b400;color:#000}
 const KEY='ccflog-filter';
 function apply(){const on=new Set(boxes.filter(b=>b.checked).map(b=>'t'+b.dataset.t));
 let prev=null;msgs.forEach(m=>{const t=[...m.classList].find(c=>/^t\d+$/.test(c));const vis=on.has(t);m.classList.toggle('hide',!vis);});
-try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}}
+mark();try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.length===boxes.length)boxes.forEach((b,i)=>b.checked=s[i])}catch(e){}
 boxes.forEach(b=>b.addEventListener('change',apply));
 const lab=b=>b.parentElement.textContent;
+const isMain=b=>/^(メイン|情報)/.test(lab(b)),isSec=b=>!/^(メイン|情報|雑談|観戦)/.test(lab(b));
+function mark(){const st=boxes.map(b=>b.checked);const eq=f=>boxes.every((b,i)=>st[i]===f(b));
+document.getElementById('all').classList.toggle('on',st.every(x=>x));
+document.getElementById('mainonly').classList.toggle('on',eq(isMain));
+document.getElementById('secretonly').classList.toggle('on',eq(isSec));}
 document.getElementById('all').onclick=()=>{boxes.forEach(b=>b.checked=true);apply()};
-document.getElementById('mainonly').onclick=()=>{boxes.forEach(b=>b.checked=/^(メイン|情報)/.test(lab(b)));apply()};
-document.getElementById('secretonly').onclick=()=>{boxes.forEach(b=>b.checked=!/^(メイン|情報|雑談|観戦)/.test(lab(b)));apply()};
+document.getElementById('mainonly').onclick=()=>{boxes.forEach(b=>b.checked=isMain(b));apply()};
+document.getElementById('secretonly').onclick=()=>{boxes.forEach(b=>b.checked=isSec(b));apply()};
 apply();
 // 検索
 const q=document.getElementById('q'),hit=document.getElementById('hit');let marks=[],cur=-1,timer;

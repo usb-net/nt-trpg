@@ -195,6 +195,15 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .logcard .acts a.main { background: linear-gradient(90deg, #7fb2ff, #a99bff); color: #0d1320; border-color: transparent; }
 .logcard .acts a:hover { filter: brightness(1.1); text-decoration: none; }
 .logcard .acts .none { font-size: 12.5px; color: #555b6e; padding: 7px 0; }
+/* カード内の詳細（折りたたみ） */
+.logcard:has(details[open]) { grid-column: 1 / -1; }
+.logcard details { border-top: 1px solid var(--line); padding-top: 8px; }
+.logcard summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: bold; list-style: none; }
+.logcard summary::-webkit-details-marker { display: none; }
+.logcard summary::before { content: "▶ "; font-size: 10px; }
+.logcard details[open] summary::before { content: "▼ "; }
+.logcard .detail { margin-top: 10px; font-size: 14px; }
+.logcard .detail > * + * { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -229,7 +238,53 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
   }
   function url(s) { var m = String(s).match(/https:\/\/[^\s|）)]+/); return m ? m[0] : ""; }
 
+  function inline(s) {
+    return esc(s).replace(/https:\/\/[^\s<）)]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>"; });
+  }
+  // 「## ログ詳細」の「### 名前」ごとの中身（箇条書き・表・段落）をHTMLにする
+  function details(md) {
+    var lines = md.replace(/\r/g, "").split("\n"), out = {}, inSec = false, cur = null, i = 0;
+    while (i < lines.length) {
+      var l = lines[i];
+      if (/^## /.test(l)) { if (inSec) break; inSec = l.slice(3).trim() === "ログ詳細"; i++; continue; }
+      if (!inSec) { i++; continue; }
+      if (/^### /.test(l)) { cur = l.slice(4).trim(); out[cur] = ""; i++; continue; }
+      if (!cur) { i++; continue; }
+      if (/^- /.test(l)) {
+        var items = [];
+        while (i < lines.length && (/^- /.test(lines[i]) || (items.length && /^\s+-\s/.test(lines[i])))) {
+          if (/^\s+-\s/.test(lines[i])) items[items.length - 1].k.push(lines[i].replace(/^\s+-\s+/, ""));
+          else items.push({ t: lines[i].slice(2), k: [] });
+          i++;
+        }
+        out[cur] += "<ul>" + items.map(function (it) {
+          return "<li>" + inline(it.t) + (it.k.length ? '<ul class="sub">' + it.k.map(function (x) { return "<li>" + inline(x) + "</li>"; }).join("") + "</ul>" : "") + "</li>";
+        }).join("") + "</ul>";
+        continue;
+      }
+      if (/^\|/.test(l)) {
+        var rows = [];
+        while (i < lines.length && /^\|/.test(lines[i])) {
+          var c = cells(lines[i]);
+          if (!c.every(function (x) { return /^:?-+:?$/.test(x); })) rows.push(c);
+          i++;
+        }
+        var head = rows.shift() || [];
+        out[cur] += '<div class="tbl"><table><thead><tr>' + head.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+          rows.map(function (r) {
+            return "<tr>" + r.map(function (v, k) {
+              return v ? '<td data-k="' + esc(head[k] || "") + '">' + inline(v) + "</td>" : '<td class="dim" data-k="' + esc(head[k] || "") + '">－</td>';
+            }).join("") + "</tr>";
+          }).join("") + "</tbody></table></div>";
+        continue;
+      }
+      if (l.trim() && !/^> /.test(l)) out[cur] += "<p>" + inline(l) + "</p>";
+      i++;
+    }
+    return out;
+  }
   function render(md) {
+    var det = details(md);
     var lines = md.replace(/\r/g, "").split("\n"), i = 0, inSec = false, notes = [], rows = [];
     for (; i < lines.length; i++) {
       var l = lines[i];
@@ -256,8 +311,12 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
       if (log) acts += '<a class="main" href="' + esc(log) + '" target="_blank" rel="noopener noreferrer">ログを読む ↗</a>';
       if (room) acts += '<a href="' + esc(room) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋 ↗</a>';
       if (!acts) acts = '<span class="none">リンクなし</span>';
+      var more = "";
+      Object.keys(det).forEach(function (t) {
+        if (!more && det[t] && name.indexOf(t) === 0) more = '<details><summary>詳細</summary><div class="detail">' + det[t] + "</div></details>";
+      });
       return '<article class="logcard" style="--c:' + COLORS[k % COLORS.length] + '"><p class="lt">' + esc(name) + "</p>" +
-        (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") + '<div class="acts">' + acts + "</div></article>";
+        (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") + '<div class="acts">' + acts + "</div>" + more + "</article>";
     }).join("") + "</div>";
     return '<section class="panel c-violet"><h2>ログ一覧</h2>' + h + "</section>";
   }

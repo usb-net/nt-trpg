@@ -335,6 +335,8 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
         h += '<section class="panel ' + COLORS[n++ % COLORS.length] + '"><h2>セッションログ</h2><p>これまでのログとココフォリア部屋は別ページにまとめている。</p><a class="btn" href="logs.html">セッションログを開く</a></section>';
         return;
       }
+      // ログ詳細はセッションログページの各カードに折りたたんで表示する
+      if (s.h === "ログ詳細") return;
       if (idx === 0 && !s.other) {
         var hh = hero(s);
         if (hh) { h += hh; return; }

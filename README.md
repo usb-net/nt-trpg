@@ -12,7 +12,7 @@
 
 - KP：蛍／PL：發・景・斑・昏／見学：翠（通過済み）
 - 日程：11/20、11/27、11/28、12/1（12/2の0時半から）、12/7（23時から）の5回で完走。
-- ログ：KPの蛍さんがBANDに各タブのログファイルを投稿済み。時間入りのメモ帳版も頼めばもらえる。真相・ネタバレはココフォリア部屋の情報タブにある（未通過者は注意）。
+- ログ（全タブ・秘匿含む／ネタバレ注意）：https://usb-net.github.io/nt-trpg/logs/kodoku_all.html （タブ別のファイルはKPの蛍さんがBANDに投稿済み。時間入りのメモ帳版も頼めばもらえる）真相・ネタバレはココフォリア部屋の情報タブにある（未通過者は注意）。
 - 待機中に流れていた曲：kikuo「てんしょうてんしょう」（カラオケ版） https://youtu.be/WhRBeW8IOgs
 - ココフォリア部屋：https://ccfolia.com/rooms/4l2KQLyFD
 - シナリオURL：https://booth.pm/ja/items/3431447
@@ -106,8 +106,8 @@ https://usb-net.github.io/nt-trpg/board.html
 
 | シナリオ・内容 | ログ | ココフォリア部屋 |
 | --- | --- | --- |
-| 孤独の密室（完走・ログはBANDに投稿済み）未通過ネタバレ注意 |  | https://ccfolia.com/rooms/4l2KQLyFD |
-| 貴方が悪魔ではない事の証明（蛍KP・昏タイマン／終了）未通過ネタバレ注意 |  | https://ccfolia.com/rooms/zIko70AEN |
+| 孤独の密室（完走・全タブ／秘匿含む）未通過ネタバレ注意 | https://usb-net.github.io/nt-trpg/logs/kodoku_all.html | https://ccfolia.com/rooms/4l2KQLyFD |
+| 貴方が悪魔ではない事の証明（蛍KP・昏タイマン／終了）未通過ネタバレ注意 | https://usb-net.github.io/nt-trpg/logs/akuma_all.html | https://ccfolia.com/rooms/zIko70AEN |
 | フカシカ▲▲▲（KPレス／斑・業・蛍）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/fukashika_replay.html | https://ccfolia.com/rooms/44Dm2WM3- |
 | 黒の家、サウスウィック家の7つの席（斑、景）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |

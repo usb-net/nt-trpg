@@ -144,6 +144,7 @@ ul.sub { margin: 2px 0 4px; }
   display: inline-block; margin-top: 4px; padding: 10px 22px; border-radius: 0; font-weight: bold;
   background: linear-gradient(90deg, #7fb2ff, #a99bff); color: #0d1320; text-decoration: none; word-break: normal;
 }
+.headbtn { margin-top: 14px; }
 .btn:hover { text-decoration: none; filter: brightness(1.08); }
 .err { color: #ff9a9a; }
 .codebox { position: relative; margin-top: 8px; border: 1px solid var(--line); background: #0b0d12; }
@@ -326,6 +327,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
         (m ? '<span class="mark">' + esc(m[1]) + "</span> " + esc(m[2]) : esc(title)) + "</h1>";
     }
     if (lead.length) h += '<div class="lead">' + lead.join("") + "</div>";
+    h += '<a class="btn headbtn" href="https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379" target="_blank" rel="noopener noreferrer">蛍さんの初心者講座 ↗</a>';
     h += "</header>";
 
     var n = 0;

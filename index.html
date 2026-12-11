@@ -167,6 +167,40 @@ ul.sub { margin: 2px 0 4px; }
 .copybtn:hover { filter: brightness(1.08); }
 footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: center; }
 
+/* 予定：日付のある卓はカードに「あと◯日」を出す */
+.panel.sched {
+  background: #e4f1ea; color: #1f2a24; border: 0; border-radius: 22px;
+  padding: 20px 16px 20px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+.panel.sched::before { display: none; }
+.sched .s-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 2px; }
+.sched .s-top h2 { color: #1f2a24; font-size: 20px; margin: 0; }
+.sched .s-top h2::before { display: none; }
+.sched .s-today { color: #6b7d73; font-size: 12px; white-space: nowrap; }
+.sched h3.s-h { color: #2f9a68; font-size: 15px; margin: 18px 4px 10px; letter-spacing: .03em; }
+.tcard {
+  background: #fff; border-radius: 22px; padding: 16px 18px 16px;
+  margin-bottom: 12px; box-shadow: 0 2px 10px rgba(47, 110, 80, .10);
+}
+.tcard:last-child { margin-bottom: 0; }
+.tc-head { display: flex; align-items: center; gap: 10px; }
+.tc-ic { flex: none; width: 26px; height: 26px; color: #2f9a68; }
+.tc-head h4 { flex: 1; margin: 0; font-size: 17px; line-height: 1.4; color: #1f2a24; }
+.badge {
+  flex: none; padding: 2px 14px; border-radius: 99px; font-size: 13px; font-weight: bold;
+  background: #5cbf8c; color: #fff; white-space: nowrap;
+}
+.badge.soon { background: #f08a4b; }
+.badge.past { background: #b9c4be; }
+.tc-date { margin: 8px 0 2px; font-size: 16px; color: #2a332e; }
+.tc-desc { margin: 4px 0 0; color: #6f7a74; font-size: 14px; line-height: 1.7; }
+.tc-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; }
+.sched a { color: #2a7f58; }
+.s-info { margin: 14px 4px 0; padding: 0; list-style: none; font-size: 14px; color: #34403a; }
+.s-info li { margin: 4px 0; }
+.s-info b { color: #2f9a68; margin-right: 4px; }
+.s-info .sub { padding-left: 1.2em; list-style: disc; }
+
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
   h1 { font-size: 28px; }
@@ -256,6 +290,130 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     return h + "</section>";
   }
 
+  // ---- 予定カード（「次回卓」と「今後の予定」を日付つきのカードにする） ----
+  // 残り日数は日本時間の日付で数える。README.md の書き方は変えずに、ここで読み取るだけ
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var DATE_RE = /(\d{1,2})\/(\d{1,2})(?:\s*[（(]([月火水木金土日])[）)])?(?:\s*(\d{1,2}時(?:\d{1,2}分|半)?)\s*[〜~～])?/g;
+  var DICE = '<svg class="tc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="2.5" y="9.5" width="11" height="11" rx="2.5"/><circle cx="6" cy="13" r=".9" fill="currentColor"/><circle cx="10" cy="17" r=".9" fill="currentColor"/>' +
+    '<path d="M10 6.5 14.5 2.6a2 2 0 0 1 2.8.1l4 4.4a2 2 0 0 1-.1 2.8L16.5 14"/><circle cx="16" cy="6.5" r=".9" fill="currentColor"/></svg>';
+
+  function tokyoToday() {
+    var p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-");
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  }
+  var TODAY = tokyoToday(), DAY = 86400000;
+
+  // 「12/14（月）24時〜」を拾う。年は書いていないので、今日に近い年にする
+  function findDates(text) {
+    var out = [], m, y = new Date(TODAY).getUTCFullYear();
+    DATE_RE.lastIndex = 0;
+    while ((m = DATE_RE.exec(text))) {
+      var mo = +m[1], d = +m[2];
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) continue;
+      var t = Date.UTC(y, mo - 1, d);
+      if (t < TODAY - 120 * DAY) t = Date.UTC(y + 1, mo - 1, d);
+      else if (t > TODAY + 240 * DAY) t = Date.UTC(y - 1, mo - 1, d);
+      out.push({ t: t, mo: mo, d: d, wd: m[3] || WD[new Date(t).getUTCDay()], time: m[4] ? m[4] + "〜" : "", raw: m[0] });
+    }
+    return out;
+  }
+
+  function badge(t) {
+    var n = Math.round((t - TODAY) / DAY);
+    if (n < 0) return '<span class="badge past">終了</span>';
+    if (n === 0) return '<span class="badge soon">今日</span>';
+    return '<span class="badge' + (n === 1 ? " soon" : "") + '">あと' + n + "日</span>";
+  }
+
+  function trimSep(s) { return s.replace(/^[\s／\/、・。,]+|[\s／\/、・,]+$/g, ""); }
+
+  // 「名前（補足）：内容」を名前・説明・リンクに分ける
+  function splitItem(t) {
+    var urls = [];
+    var noUrl = t.replace(/https?:\/\/[^\s<|）)]+/g, function (u) { urls.push(u); return ""; });
+    var m = noUrl.match(/^([^（(：:]+?)\s*(?:[（(]([^）)]*)[）)])?\s*[：:]\s*([\s\S]*)$/);
+    var title, parts = [];
+    if (m) {
+      title = m[1].trim();
+      if (m[2] && trimSep(m[2])) parts.push(trimSep(m[2]));
+      if (trimSep(m[3])) parts.push(trimSep(m[3]));
+    } else {
+      var p = noUrl.match(/^([^（(]+?)\s*[（(]([^）)]*)[）)]\s*(.*)$/);
+      title = (p ? p[1] : noUrl).trim();
+      if (p && trimSep(p[2])) parts.push(trimSep(p[2]));
+      if (p && trimSep(p[3])) parts.push(trimSep(p[3]));
+    }
+    var desc = parts.map(function (x) { return /[。！？]$/.test(x) ? x : x + "。"; }).join("");
+    return { title: title, desc: desc, urls: urls };
+  }
+
+  function links(urls) {
+    if (!urls.length) return "";
+    return '<div class="tc-links">' + urls.map(function (u) {
+      var host = u.replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "");
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(host) + " ↗</a>";
+    }).join("") + "</div>";
+  }
+
+  function card(title, date, desc, urls) {
+    var h = '<article class="tcard"><div class="tc-head">' + DICE + "<h4>" + esc(title) + "</h4>" + (date ? badge(date.t) : "") + "</div>";
+    if (date) h += '<div class="tc-date">' + date.mo + "月" + date.d + "日（" + date.wd + "）" + (date.time ? " " + esc(date.time) : "") + "</div>";
+    if (desc) h += '<p class="tc-desc">' + esc(desc) + "</p>";
+    return h + links(urls) + "</article>";
+  }
+
+  function schedule(next, plan) {
+    var dated = [], undated = [], info = [];
+    // 次回卓：シナリオ・日程・探索者からカードを作り、それ以外の行はカードの下に並べる
+    if (next) {
+      var kv = {}, order = [], kids = {};
+      next.items.forEach(function (t, idx) {
+        var m = t.match(/^([^：:]+)[：:]\s*(.*)$/);
+        if (m) { var k = m[1].trim(); kv[k] = m[2].trim(); order.push(k); kids[k] = next.kids[idx] || []; }
+      });
+      if (!kv["シナリオ"]) return null;
+      var it = splitItem(kv["シナリオ"] + "：");
+      var desc = it.desc;
+      var when = kv["日程"] || "";
+      var ds = findDates(when);
+      var rest = when;
+      ds.forEach(function (d) { rest = rest.split(d.raw).join(""); });
+      rest = trimSep(rest.replace(/^[\s、・]*[（(]|[）)][\s。]*$/g, ""));
+      ["状況", "探索者"].forEach(function (k) { if (kv[k]) desc += k + "：" + kv[k] + (/[。]$/.test(kv[k]) ? "" : "。"); });
+      if (rest) desc += (/[。]$/.test(rest) ? rest : rest + "。");
+      var future = ds.filter(function (d) { return d.t >= TODAY; });
+      if (ds.length) (future.length ? future : ds).forEach(function (d) { dated.push({ d: d, html: card(it.title, d, desc, it.urls) }); });
+      else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
+      order.forEach(function (k) {
+        if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;
+        info.push("<li><b>" + esc(k) + "</b>" + inline(kv[k]) + sub(kids[k]) + "</li>");
+      });
+    }
+    // 今後の予定：日付が書いてあれば「次回卓」側へ、なければ「準備中」に並べる
+    if (plan) {
+      plan.items.forEach(function (t) {
+        var it = splitItem(t);
+        var fut = findDates(t).filter(function (d) { return d.t >= TODAY; });
+        if (fut.length) {
+          fut.forEach(function (d) {
+            if (!d.time && /開始時刻未定/.test(t)) d.time = "開始時刻未定";
+            dated.push({ d: d, html: card(it.title, d, it.desc, it.urls) });
+          });
+        } else undated.push(card(it.title, undefined, it.desc, it.urls));
+      });
+    }
+    dated.sort(function (a, b) { return a.d.t - b.d.t; });
+    var td = new Date(TODAY);
+    var h = '<section class="panel sched"><div class="s-top"><h2>TRPGの予定</h2><span class="s-today">今日 ' +
+      (td.getUTCMonth() + 1) + "月" + td.getUTCDate() + "日（" + WD[td.getUTCDay()] + "）</span></div>";
+    h += '<h3 class="s-h">' + esc(next ? next.h : "次回卓") + "</h3>";
+    h += dated.length ? dated.map(function (x) { return x.html; }).join("") : '<p class="tc-desc">日程の決まっている卓はまだない。</p>';
+    if (info.length) h += '<ul class="s-info">' + info.join("") + "</ul>";
+    if (undated.length) h += '<h3 class="s-h">準備中（日付未定）</h3>' + undated.join("");
+    return h + "</section>";
+  }
+
   // README.md で使っている書き方（見出し・段落・引用・箇条書き・表・```の枠）だけを扱う
   function render(md) {
     var lines = md.replace(/\r/g, "").split("\n");
@@ -337,8 +495,17 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     h += '<a class="btn headbtn" href="https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379" target="_blank" rel="noopener noreferrer">蛍さんの初心者講座 ↗</a>';
     h += "</header>";
 
+    // 次回卓と今後の予定（箇条書きだけのとき）はまとめて予定カードにする
+    var nextSec = sections[0] && !sections[0].other ? sections[0] : null;
+    var planSec = null;
+    sections.forEach(function (s) { if (!planSec && /^今後の予定/.test(s.h) && !s.other && s.items.length) planSec = s; });
+    var sched = null;
+    if (nextSec || planSec) { try { sched = schedule(nextSec, planSec); } catch (e) { sched = null; } }
+
     var n = 0;
     sections.forEach(function (s, idx) {
+      if (sched && s === (nextSec || planSec)) { h += sched; return; }
+      if (sched && s === planSec) return;
       // セッションログは別ページ（logs.html）で表示する
       if (s.h === "セッションログ・ココフォリア部屋") {
         h += '<section class="panel ' + COLORS[n++ % COLORS.length] + '"><h2>セッションログ</h2><p>これまでのログとココフォリア部屋は別ページにまとめている。</p><a class="btn" href="logs.html">セッションログを開く</a></section>';

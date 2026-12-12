@@ -32,7 +32,7 @@ var SURVEY_BOOK = "1RTL5kLXkWsXXYZBzQS2mniu0E61sygjV2g716X7Wv50";
 // アンケートの種類。id ごとにシートを分け、列は fields の順に並ぶ
 var SURVEYS = {
   "ggg-meet": {
-    sheet: "GGG 会いたい人",
+    sheet: "グググラ 会いたい人",
     fields: [["meet", "会いたい人の有無"], ["who", "会いたい人"], ["relation", "関係"], ["speech", "呼び方・話し方"],
       ["memory", "使ってほしい思い出"], ["ng", "触れないでほしいこと"], ["note", "その他"]]
   }

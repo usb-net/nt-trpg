@@ -13,6 +13,8 @@
  * 「やりたい」「見たい」（H・I列）はボードの投票ボタンで増減する匿名の数。
  * ボードの「URLから取得」は、BOOTH・pixivのページ情報からシナリオ名・種類・形式を推測して返す（保存はしない）。
  * 「種類」列は TRPG／マダミス／2人用／2人用マダミス／メモ のいずれか（2人用＝2人で遊べるTRPG）。それ以外の値は「未分類」の候補として表示される。
+ * 総合ページの「調整さんの候補日」は、このスクリプトが調整さんの出欠表CSVを読んで人数だけを返している。
+ *   コードを貼り替えたら「デプロイ」→「デプロイを管理」→ 鉛筆 → バージョン「新バージョン」→「デプロイ」（URLは変わらない）。
  */
 
 var SHEET = "投稿";
@@ -63,8 +65,42 @@ function list_() {
   }).reverse();
 }
 
-function doGet() {
+// 調整さん：出欠表のCSVを読み、日程ごとの ◯・△・× の人数だけを返す（参加者名とコメントは返さない）
+// 総合ページ（index.html）が ?chosei=イベントのID で呼ぶ。結果は10分間キャッシュする。
+function chosei_(h) {
+  if (!/^[0-9a-f]{32}$/.test(h)) return json_({ ok: false, error: "IDが正しくありません" });
+  var cache = CacheService.getScriptCache(), key = "chosei_" + h, hit = cache.get(key);
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  var r = UrlFetchApp.fetch("https://chouseisan.com/schedule/List/createCsv?h=" + h, { muteHttpExceptions: true, followRedirects: true });
+  if (r.getResponseCode() !== 200) return json_({ ok: false, error: "調整さんを読み込めませんでした" });
+  var blob = r.getBlob(), text = blob.getDataAsString("UTF-8");
+  if (text.indexOf("日程") < 0) text = blob.getDataAsString("Shift_JIS");
+  var rows = Utilities.parseCsv(text.replace(/^\uFEFF/, ""));
+  var head = -1;
+  for (var i = 0; i < rows.length; i++) if (String(rows[i][0]).trim() === "日程") { head = i; break; }
+  if (head < 0) return json_({ ok: false, error: "出欠表の形が想定と違います" });
+  var people = rows[head].slice(1).filter(function (v) { return String(v).trim(); }).length;
+  var dates = [];
+  for (var j = head + 1; j < rows.length; j++) {
+    var label = String(rows[j][0] || "").trim();
+    if (!label || label === "コメント") break;
+    var ok = 0, maybe = 0, ng = 0;
+    rows[j].slice(1, people + 1).forEach(function (v) {
+      v = String(v).trim();
+      if (v === "◯" || v === "○" || v === "〇") ok++;
+      else if (v === "△") maybe++;
+      else if (v === "×") ng++;
+    });
+    dates.push({ label: label, ok: ok, maybe: maybe, ng: ng });
+  }
+  var body = JSON.stringify({ ok: true, data: { people: people, dates: dates } });
+  cache.put(key, body, 600);
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
   try {
+    if (e && e.parameter && e.parameter.chosei) return chosei_(String(e.parameter.chosei));
     return json_({ ok: true, data: { items: list_() } });
   } catch (err) {
     return json_({ ok: false, error: "読み込みに失敗しました" });

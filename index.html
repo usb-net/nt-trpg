@@ -212,6 +212,12 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .s-info li { margin: 4px 0; }
 .s-info b { color: #c79bff; margin-right: 4px; }
 .s-info .sub { padding-left: 1.2em; list-style: disc; }
+.chosei { margin-top: 12px; padding: 10px 14px; background: rgba(54, 181, 106, .10); border-left: 3px solid #36b56a; font-size: 14px; }
+.chosei b { color: #8fd49a; margin-right: 8px; }
+.chosei .ch-muted { color: var(--muted); font-size: 13px; }
+.chosei .ch-row { margin: 6px 0 0; }
+.chosei .ch-tag { display: inline-block; margin-right: 8px; padding: 0 8px; font-size: 12px; font-weight: bold; background: #36b56a; color: #0f1f12; }
+.chosei .ch-tag.ch-maybe { background: #8fc44a; }
 
 /* これまでの探索者：表を白背景・濃いグレー文字にする */
 .wtbl .tbl { background: #fff; border-color: #d9d3ea; }
@@ -492,9 +498,39 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     var h = '<section class="panel sched"><h2>' + esc(next ? next.h : "次回卓") + "</h2>";
     h += dated.length ? '<div class="cards">' + dated.map(function (x) { return x.html; }).join("") + "</div>" : '<p class="tc-desc">日程の決まっている卓はまだない。</p>';
     if (info.length) h += '<ul class="s-info">' + info.join("") + "</ul>";
+    h += '<div id="chosei-box"></div>';
     h += "</section>";
     if (undated.length) h += '<section class="panel sched"><h2>準備中（日付未定）</h2><div class="cards">' + undated.join("") + "</div></section>";
     return h;
+  }
+
+  // 調整さんの候補日：シナリオ候補ページと同じスクリプトが出欠表を読み、日程ごとの人数だけを返す
+  var API = "https://script.google.com/macros/s/AKfycbxwGlkaNIhF6HoDRxcUPCMwBGxMS96wMHflFa5WCOPHZDbgYv9aVG5MgO75B4jiZgo/exec";
+  function loadChosei(md) {
+    var box = document.getElementById("chosei-box");
+    var m = md.match(/^\|\s*調整さん\s*\|\s*https?:\/\/chouseisan\.com\/s\?h=([0-9a-f]{32})/m);
+    if (!box || !m) return;
+    box.innerHTML = '<div class="chosei"><b>調整さんの候補日</b><span class="ch-muted">読み込み中…</span></div>';
+    fetch(API + "?chosei=" + m[1])
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        // 古い版のスクリプトは人数を返さないので、そのときは読み込めなかった扱いにする
+        if (!res.ok || !res.data || typeof res.data.people !== "number" || !res.data.dates) throw new Error(res.error || "");
+        var p = res.data.people, list = [];
+        res.data.dates.forEach(function (x) {
+          var d = findDates(x.label)[0];
+          if (d && d.t >= TODAY) list.push({ d: d, ok: x.ok, maybe: x.maybe });
+        });
+        var all = list.filter(function (x) { return x.ok === p; });
+        var near = list.filter(function (x) { return x.ok + x.maybe === p && x.ok < p; });
+        var fmt = function (x) { return x.d.mo + "/" + x.d.d + "（" + x.d.wd + "）"; };
+        var h = '<div class="chosei"><b>調整さんの候補日</b><span class="ch-muted">回答' + p + "人</span>";
+        if (all.length) h += '<p class="ch-row"><span class="ch-tag">全員◯</span>' + all.slice(0, 8).map(fmt).join("・") + (all.length > 8 ? " ほか" + (all.length - 8) + "日" : "") + "</p>";
+        if (near.length) h += '<p class="ch-row"><span class="ch-tag ch-maybe">△含め全員</span>' + near.slice(0, 6).map(fmt).join("・") + (near.length > 6 ? " ほか" + (near.length - 6) + "日" : "") + "</p>";
+        if (!all.length && !near.length) h += '<p class="ch-row ch-muted">今のところ全員が参加できる日はない。</p>';
+        box.innerHTML = h + "</div>";
+      })
+      .catch(function () { box.innerHTML = '<div class="chosei"><b>調整さんの候補日</b><span class="ch-muted">読み込めなかった。調整さんのボタンから確認してください。</span></div>'; });
   }
 
   // README.md で使っている書き方（見出し・段落・引用・箇条書き・表・```の枠）だけを扱う
@@ -699,7 +735,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
 
   fetch("README.md?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-    .then(function (md) { document.getElementById("main").innerHTML = render(md); })
+    .then(function (md) { document.getElementById("main").innerHTML = render(md); loadChosei(md); })
     .catch(function () {
       document.getElementById("main").innerHTML =
         '<p class="err">読み込みに失敗しました。再読み込みしてください。</p>' +

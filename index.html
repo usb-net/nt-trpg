@@ -84,6 +84,13 @@ h1 .mark {
   content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c);
   box-shadow: 0 0 12px var(--c);
 }
+/* 押すと開く見出し（初期状態は閉じる） */
+.fold summary { list-style: none; cursor: pointer; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary h2 { margin: 0; }
+.fold summary h2::after { content: "▼"; margin-left: auto; font-size: 12px; color: var(--c); transition: transform .2s; }
+.fold details[open] summary h2 { margin-bottom: 10px; }
+.fold details[open] summary h2::after { transform: rotate(180deg); }
 .c-blue   { --c: #7fb2ff; }
 .c-violet { --c: #c79bff; }
 .c-teal   { --c: #5fd4c4; }
@@ -638,6 +645,11 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         if (hh) { h += hh; return; }
       }
       var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : s.ltbl ? " ltbl" : "";
+      // KP向けの案内は見出しだけ出しておき、押すと開く（初期状態は閉じる）
+      if (/^KP向け/.test(s.h)) {
+        h += '<section class="panel fold ' + COLORS[n++ % COLORS.length] + extra + '"><details><summary><h2>' + inline(s.h) + "</h2></summary>" + s.body.join("") + "</details></section>";
+        return;
+      }
       h += '<section class="panel ' + COLORS[n++ % COLORS.length] + extra + '"><h2>' + inline(s.h) + "</h2>" + s.body.join("") + "</section>";
     });
     return h;

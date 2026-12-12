@@ -531,10 +531,13 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         });
         var all = list.filter(function (x) { return x.ok === p; });
         var near = list.filter(function (x) { return x.ok + x.maybe === p && x.ok < p; });
+        // △含め全員は来月末までを全部出し、その先は日数だけにする（12月なら1月末まで）
+        var td = new Date(TODAY), UNTIL = Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + 2, 1);
+        var nearShown = near.filter(function (x) { return x.d.t < UNTIL; }), nearLater = near.length - nearShown.length;
         var fmt = function (x) { return x.d.mo + "/" + x.d.d + "（" + x.d.wd + "）"; };
         var h = '<div class="chosei"><b>調整さんの候補日</b><span class="ch-muted">回答' + p + "人。次回卓・予定に入っている日は除く</span>";
         if (all.length) h += '<p class="ch-row"><span class="ch-tag">全員◯</span>' + all.map(fmt).join("・") + "</p>";
-        if (near.length) h += '<p class="ch-row"><span class="ch-tag ch-maybe">△含め全員</span>' + near.slice(0, 6).map(fmt).join("・") + (near.length > 6 ? " ほか" + (near.length - 6) + "日" : "") + "</p>";
+        if (near.length) h += '<p class="ch-row"><span class="ch-tag ch-maybe">△含め全員</span>' + nearShown.map(fmt).join("・") + (nearLater ? (nearShown.length ? " " : "") + "ほか" + nearLater + "日（" + (new Date(UNTIL).getUTCMonth() + 1) + "月以降）" : "") + "</p>";
         if (!all.length && !near.length) h += '<p class="ch-row ch-muted">今のところ全員が参加できる日はない。</p>';
         box.innerHTML = h + "</div>";
       })

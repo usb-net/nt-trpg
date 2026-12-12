@@ -190,7 +190,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .tcard:last-child { margin-bottom: 0; }
 /* 横幅に余裕があるときはカードを2列に並べる */
 @media (min-width: 760px) {
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
   .cards .tcard { margin-bottom: 0; }
 }
 .tc-head { display: flex; align-items: center; gap: 10px; }
@@ -428,7 +428,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   function dateLine(ds, note) {
     var prev = null;
     var txt = ds.map(function (d) {
-      var s = (prev && prev.mo === d.mo ? "" : d.mo + "月") + d.d + "日（" + d.wd + "）" + (d.time ? " " + d.time : "");
+      // 時刻つきの日が並ぶときは読み違えないよう毎回「◯月」を付ける
+      var s = (prev && prev.mo === d.mo && !prev.time && !d.time ? "" : d.mo + "月") + d.d + "日（" + d.wd + "）" + (d.time ? " " + d.time : "");
       prev = d;
       return s;
     }).join("・");
@@ -471,7 +472,9 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       ["状況", "探索者"].forEach(function (k) { if (kv[k]) desc += k + "：" + kv[k] + (/[。]$/.test(kv[k]) ? "" : "。"); });
       if (rest) desc += (/[。]$/.test(rest) ? rest : rest + "。");
       var future = ds.filter(function (d) { return d.t >= TODAY; });
-      if (ds.length) (future.length ? future : ds).forEach(function (d) { dated.push({ d: d, html: card(it.title, [d], desc, it.urls) }); });
+      // 日付が複数あってもカードは1枚にまとめ、一番近い日で残り日数を出す
+      var use = future.length ? future : ds;
+      if (ds.length) dated.push({ d: use[0], html: card(it.title, use, desc, it.urls) });
       else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
       order.forEach(function (k) {
         if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;

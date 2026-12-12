@@ -651,6 +651,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       }
       // ログ詳細はセッションログページの各カードに折りたたんで表示する
       if (s.h === "ログ詳細") return;
+      // 遊びたいシナリオ・自由メモは上のタブ「シナリオ候補」と重なるので、ページには出さない（READMEには残す）
+      if (/^遊びたいシナリオ/.test(s.h)) return;
       if (idx === 0 && !s.other) {
         var hh = hero(s);
         if (hh) { h += hh; return; }

@@ -223,6 +223,10 @@ a.named { display: block; font-size: 14px; }
 a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
 .sublinks { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 10px; font-weight: normal; font-size: 13px; }
 .ltbl td:not(:first-child) { color: var(--muted); font-size: 13px; }
+.sitelist { list-style: none; margin: 0 0 10px; padding: 0; }
+.sitelist li { margin: 0; padding: 4px 0; }
+.sitelist a { font-weight: bold; margin-right: 10px; }
+.sitelist .sl-d { color: var(--muted); font-size: 13px; }
 
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
@@ -550,6 +554,15 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
             return [label].concat(r.filter(function (_, k) { return k !== 0 && k !== urlCol; }));
           });
           head = head.filter(function (_, k) { return k !== urlCol; });
+          // KP向けの案内（サイト名＋説明だけの表）は、表やカードにせず「サイト名のリンク　1行説明」を並べる
+          if (/^KP向け/.test(cur.h) && head.length === 2) {
+            out('<ul class="sitelist">' + rows.map(function (r) {
+              var v = r[0], name = v && v.href ? '<a class="ttl" href="' + esc(v.href) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + "</a>" : esc(v && v.t || "");
+              return "<li>" + name + (r[1] ? '<span class="sl-d">' + inline(r[1]) + "</span>" : "") + "</li>";
+            }).join("") + "</ul>");
+            cur.other = true;
+            continue;
+          }
         }
         var html = '<div class="tbl"><table><thead><tr>' + head.map(function (h) { return "<th>" + inline(h) + "</th>"; }).join("") + "</tr></thead><tbody>";
         rows.forEach(function (r, ri) {

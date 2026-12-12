@@ -28,8 +28,8 @@ body {
   color: var(--fg);
   font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
   font-size: 15px;
-  line-height: 1.7;
-  padding: 0 14px 64px;
+  line-height: 1.65;
+  padding: 0 14px 48px;
 }
 .wrap { max-width: 960px; margin: 0 auto; }
 
@@ -48,7 +48,7 @@ nav a:hover { color: var(--fg); border-color: #3d4458; }
 nav a[aria-current="page"] { color: #0d1320; border-color: var(--accent); background: var(--accent); font-weight: bold; }
 
 /* 見出し */
-header { margin: 18px 0 26px; }
+header { margin: 12px 0 18px; }
 .kicker { font-size: 12px; letter-spacing: .25em; color: var(--accent); font-weight: bold; }
 h1 { font-size: 34px; line-height: 1.25; margin: 4px 0 10px; letter-spacing: .04em; }
 h1 .mark {
@@ -65,14 +65,14 @@ h1 .mark {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 0;
-  padding: 18px 20px 18px 24px;
-  margin-bottom: 18px;
+  padding: 16px 20px 16px 24px;
+  margin-bottom: 14px;
   overflow: hidden;
 }
 .panel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
 .panel h2 {
   display: flex; align-items: center; gap: 10px;
-  font-size: 18px; margin: 0 0 14px; letter-spacing: .03em;
+  font-size: 18px; margin: 0 0 10px; letter-spacing: .03em;
 }
 .panel h2::before {
   content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c);
@@ -156,7 +156,7 @@ ul.sub { margin: 2px 0 4px; }
 .err { color: #ff9a9a; }
 .codebox { position: relative; margin-top: 8px; border: 1px solid var(--line); background: #0b0d12; }
 .codebox pre {
-  margin: 0; padding: 44px 14px 14px; max-height: 420px; overflow: auto;
+  margin: 0; padding: 44px 14px 14px; max-height: 260px; overflow: auto;
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6;
   white-space: pre-wrap; word-break: break-all; color: #d6d8e2;
 }
@@ -171,9 +171,14 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .panel.sched { --c: #c79bff; background: linear-gradient(160deg, #1b1830 0%, #171a23 100%); border-color: #332c4f; }
 .tcard {
   background: #fff; border: 1px solid #d9d3ea; border-radius: 0;
-  padding: 14px 16px; margin-bottom: 10px;
+  padding: 12px 14px; margin-bottom: 8px;
 }
 .tcard:last-child { margin-bottom: 0; }
+/* 横幅に余裕があるときはカードを2列に並べる */
+@media (min-width: 760px) {
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  .cards .tcard { margin-bottom: 0; }
+}
 .tc-head { display: flex; align-items: center; gap: 10px; }
 .tc-ic { flex: none; width: 24px; height: 24px; color: #8f5ee0; }
 .tc-head h4 { flex: 1; margin: 0; font-size: 17px; line-height: 1.4; color: #2b2b30; }
@@ -183,8 +188,8 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 }
 .badge.soon { background: #e48cff; }
 .badge.past { background: #dcd8e6; color: #6a6577; }
-.tc-date { margin: 8px 0 2px; font-size: 16px; color: #3a3a40; }
-.tc-desc { margin: 4px 0 0; color: #55555c; font-size: 14px; line-height: 1.7; }
+.tc-date { margin: 4px 0 0; font-size: 16px; color: #3a3a40; }
+.tc-desc { margin: 2px 0 0; color: #55555c; font-size: 14px; line-height: 1.6; }
 .tc-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; }
 .sched > .tc-desc { color: var(--muted); }
 .sched a { color: #c9a8ff; }
@@ -215,6 +220,10 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
 
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
+  /* 上部のナビは折り返さず横にスクロールさせ、固定表示の高さを1行にする */
+  nav { flex-wrap: nowrap; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: none; }
   h1 { font-size: 28px; }
   .hero .title { font-size: 24px; }
   .panel { padding: 16px 14px 16px 18px; }
@@ -274,8 +283,16 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     return esc(s).replace(/https?:\/\/[^\s<|）)]+/g, function (u) {
       var raw = u.replace(/&amp;/g, "&");
       if (raw === BOARD) return '<a class="btn" href="board.html">シナリオ候補を開く</a>';
-      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>";
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + esc(siteName(raw)) + " ↗</a>";
     });
+  }
+
+  // 長いURLは折り返して縦幅を取るので、サイト名だけを出す
+  function siteName(u) {
+    var host = u.replace(/^https?:\/\//, "").split(/[\/?#]/)[0].replace(/^www\./, "");
+    var parts = host.split(".");
+    if (parts.length > 2 && parts[0].length > 12) parts.shift();
+    return parts.join(".");
   }
 
   function cells(line) {
@@ -436,7 +453,9 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;
         // 「その次」や完走・終了の報告はカードの下に出さない
         if (k === "その次" || /完走|終了/.test(kv[k])) return;
-        info.push("<li><b>" + esc(k) + "</b>" + inline(kv[k]) + sub(kids[k]) + "</li>");
+        var lead = kv[k].match(/^(https?:\/\/[^\s<|）)]+)\s*(.*)$/);
+        if (lead) info.push('<li><a class="ttl" href="' + esc(lead[1]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(k) + "</b></a>" + (lead[2] ? " " + inline(lead[2]) : "") + sub(kids[k]) + "</li>");
+        else info.push("<li><b>" + esc(k) + "</b>" + inline(kv[k]) + sub(kids[k]) + "</li>");
       });
     }
     // 今後の予定：日付が書いてあれば「次回卓」側へ、なければ「準備中」に並べる
@@ -453,10 +472,10 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     }
     dated.sort(function (a, b) { return a.d.t - b.d.t; });
     var h = '<section class="panel sched"><h2>' + esc(next ? next.h : "次回卓") + "</h2>";
-    h += dated.length ? dated.map(function (x) { return x.html; }).join("") : '<p class="tc-desc">日程の決まっている卓はまだない。</p>';
+    h += dated.length ? '<div class="cards">' + dated.map(function (x) { return x.html; }).join("") + "</div>" : '<p class="tc-desc">日程の決まっている卓はまだない。</p>';
     if (info.length) h += '<ul class="s-info">' + info.join("") + "</ul>";
     h += "</section>";
-    if (undated.length) h += '<section class="panel sched"><h2>準備中（日付未定）</h2>' + undated.join("") + "</section>";
+    if (undated.length) h += '<section class="panel sched"><h2>準備中（日付未定）</h2><div class="cards">' + undated.join("") + "</div></section>";
     return h;
   }
 
@@ -520,7 +539,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         }
         // 共通リンク：件名そのものをリンクにして、URLの列は出さない
         var urlCol = head.indexOf("URL");
-        if (cur && cur.h === "共通リンク" && urlCol > 0) {
+        if (cur && urlCol > 0) {
+          cur.ltbl = true;
           rows = rows.map(function (r) {
             var u = r[urlCol] || "", label = r[0] || "";
             if (/^https?:\/\/\S+$/.test(u)) label = { href: u, t: label };
@@ -602,7 +622,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         var hh = hero(s);
         if (hh) { h += hh; return; }
       }
-      var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : s.h === "共通リンク" ? " ltbl" : "";
+      var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : s.ltbl ? " ltbl" : "";
       h += '<section class="panel ' + COLORS[n++ % COLORS.length] + extra + '"><h2>' + inline(s.h) + "</h2>" + s.body.join("") + "</section>";
     });
     return h;

@@ -167,38 +167,29 @@ ul.sub { margin: 2px 0 4px; }
 .copybtn:hover { filter: brightness(1.08); }
 footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: center; }
 
-/* 予定：日付のある卓はカードに「あと◯日」を出す */
-.panel.sched {
-  background: #e4f1ea; color: #1f2a24; border: 0; border-radius: 22px;
-  padding: 20px 16px 20px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
-}
-.panel.sched::before { display: none; }
-.sched .s-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 2px; }
-.sched .s-top h2 { color: #1f2a24; font-size: 20px; margin: 0; }
-.sched .s-top h2::before { display: none; }
-.sched .s-today { color: #6b7d73; font-size: 12px; white-space: nowrap; }
-.sched h3.s-h { color: #2f9a68; font-size: 15px; margin: 18px 4px 10px; letter-spacing: .03em; }
+/* 予定：日付のある卓はカードに「あと◯日」を出す（紫系・角丸なし） */
+.panel.sched { --c: #c79bff; background: linear-gradient(160deg, #1b1830 0%, #171a23 100%); border-color: #332c4f; }
 .tcard {
-  background: #fff; border-radius: 22px; padding: 16px 18px 16px;
-  margin-bottom: 12px; box-shadow: 0 2px 10px rgba(47, 110, 80, .10);
+  background: rgba(14, 12, 24, .55); border: 1px solid #3a3258; border-radius: 0;
+  padding: 14px 16px; margin-bottom: 10px;
 }
 .tcard:last-child { margin-bottom: 0; }
 .tc-head { display: flex; align-items: center; gap: 10px; }
-.tc-ic { flex: none; width: 26px; height: 26px; color: #2f9a68; }
-.tc-head h4 { flex: 1; margin: 0; font-size: 17px; line-height: 1.4; color: #1f2a24; }
+.tc-ic { flex: none; width: 24px; height: 24px; color: #c79bff; }
+.tc-head h4 { flex: 1; margin: 0; font-size: 17px; line-height: 1.4; color: var(--fg); }
 .badge {
-  flex: none; padding: 2px 14px; border-radius: 99px; font-size: 13px; font-weight: bold;
-  background: #5cbf8c; color: #fff; white-space: nowrap;
+  flex: none; padding: 2px 12px; border-radius: 0; font-size: 13px; font-weight: bold;
+  background: #c79bff; color: #1a1326; white-space: nowrap;
 }
-.badge.soon { background: #f08a4b; }
-.badge.past { background: #b9c4be; }
-.tc-date { margin: 8px 0 2px; font-size: 16px; color: #2a332e; }
-.tc-desc { margin: 4px 0 0; color: #6f7a74; font-size: 14px; line-height: 1.7; }
+.badge.soon { background: #e48cff; }
+.badge.past { background: #3d3854; color: #a9a3c2; }
+.tc-date { margin: 8px 0 2px; font-size: 16px; color: #e4dcff; }
+.tc-desc { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .tc-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; }
-.sched a { color: #2a7f58; }
-.s-info { margin: 14px 4px 0; padding: 0; list-style: none; font-size: 14px; color: #34403a; }
+.sched a { color: #c9a8ff; }
+.s-info { margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .s-info li { margin: 4px 0; }
-.s-info b { color: #2f9a68; margin-right: 4px; }
+.s-info b { color: #c79bff; margin-right: 4px; }
 .s-info .sub { padding-left: 1.2em; list-style: disc; }
 
 /* スマホでは表をカード状に */
@@ -387,6 +378,8 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
       else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
       order.forEach(function (k) {
         if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;
+        // 「その次」や完走・終了の報告はカードの下に出さない
+        if (k === "その次" || /完走|終了/.test(kv[k])) return;
         info.push("<li><b>" + esc(k) + "</b>" + inline(kv[k]) + sub(kids[k]) + "</li>");
       });
     }
@@ -404,14 +397,12 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
       });
     }
     dated.sort(function (a, b) { return a.d.t - b.d.t; });
-    var td = new Date(TODAY);
-    var h = '<section class="panel sched"><div class="s-top"><h2>TRPGの予定</h2><span class="s-today">今日 ' +
-      (td.getUTCMonth() + 1) + "月" + td.getUTCDate() + "日（" + WD[td.getUTCDay()] + "）</span></div>";
-    h += '<h3 class="s-h">' + esc(next ? next.h : "次回卓") + "</h3>";
+    var h = '<section class="panel sched"><h2>' + esc(next ? next.h : "次回卓") + "</h2>";
     h += dated.length ? dated.map(function (x) { return x.html; }).join("") : '<p class="tc-desc">日程の決まっている卓はまだない。</p>';
     if (info.length) h += '<ul class="s-info">' + info.join("") + "</ul>";
-    if (undated.length) h += '<h3 class="s-h">準備中（日付未定）</h3>' + undated.join("");
-    return h + "</section>";
+    h += "</section>";
+    if (undated.length) h += '<section class="panel sched"><h2>準備中（日付未定）</h2>' + undated.join("") + "</section>";
+    return h;
   }
 
   // README.md で使っている書き方（見出し・段落・引用・箇条書き・表・```の枠）だけを扱う
@@ -505,7 +496,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     var n = 0;
     sections.forEach(function (s, idx) {
       if (sched && s === (nextSec || planSec)) { h += sched; return; }
-      if (sched && s === planSec) return;
+      if (sched && s === planSec) { n++; return; } // 後ろのセクションの色を今までと同じにする
       // セッションログは別ページ（logs.html）で表示する
       if (s.h === "セッションログ・ココフォリア部屋") {
         h += '<section class="panel ' + COLORS[n++ % COLORS.length] + '"><h2>セッションログ</h2><p>これまでのログとココフォリア部屋は別ページにまとめている。</p><a class="btn" href="logs.html">セッションログを開く</a></section>';

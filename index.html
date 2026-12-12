@@ -629,8 +629,19 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     var sched = null;
     if (nextSec || planSec) { try { sched = schedule(nextSec, planSec); } catch (e) { sched = null; } }
 
+    // 予定より下の欄は「よく見る順」に並べる（READMEの順番は変えない。ここにない見出しは最後に元の順で並ぶ）
+    var ORDER = ["これまでの探索者", "共通リンク", "セッションログ", "キャラシ作成", "遊びたいシナリオ", "通過記録の書き方", "KP向け", "小説風リプレイ"];
+    var cut = Math.max(sections.indexOf(nextSec), sections.indexOf(planSec)) + 1;
+    var rank = function (s, k) {
+      for (var r = 0; r < ORDER.length; r++) if (s.h.indexOf(ORDER[r]) === 0) return r;
+      return 100 + k;
+    };
+    var shown = sections.slice(0, cut).concat(sections.slice(cut).map(function (s, k) { return { s: s, r: rank(s, k) }; })
+      .sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.s; }));
+
     var n = 0;
-    sections.forEach(function (s, idx) {
+    shown.forEach(function (s) {
+      var idx = sections.indexOf(s);
       if (sched && s === (nextSec || planSec)) { h += sched; return; }
       if (sched && s === planSec) { n++; return; } // 後ろのセクションの色を今までと同じにする
       // セッションログは別ページ（logs.html）で表示する

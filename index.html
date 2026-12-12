@@ -294,6 +294,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   "use strict";
   var SITE = "https://usb-net.github.io/nt-trpg/";
   var BOARD = SITE + "board.html";
+  var SURVEY = SITE + "survey.html";
   // 蛍さんの初心者講座：タイトル下のボタンと同じリンクだけを案内する行・表の行はページに出さない
   var KOZA = "https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379";
   // シナリオ候補ページの下部に同じ案内があるリンク（共通リンクの表には出さない）
@@ -309,6 +310,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     return esc(s).replace(/https?:\/\/[^\s<|）)]+/g, function (u) {
       var raw = u.replace(/&amp;/g, "&");
       if (raw === BOARD) return '<a class="btn" href="board.html">シナリオ候補を開く</a>';
+      if (raw === SURVEY) return '<a class="btn" href="survey.html">アンケートに答える</a>';
       return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + esc(siteName(raw)) + " ↗</a>";
     });
   }
@@ -421,6 +423,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   function links(urls) {
     if (!urls.length) return "";
     return '<div class="tc-links">' + urls.map(function (u) {
+      // 同じサイト内のアンケートは、サイト名ではなく「アンケート」と出して同じタブで開く
+      if (u === SURVEY) return '<a href="survey.html">アンケート →</a>';
       var host = u.replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "");
       return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(host) + " ↗</a>";
     }).join("") + "</div>";

@@ -206,6 +206,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 /* 探索者名を太字で目立たせ、PL名は控えめにする（表の2列目が探索者名） */
 .wtbl td:first-child { font-weight: normal; color: #55555c; }
 .wtbl td:nth-child(2) { font-weight: bold; }
+.wtbl a.sheet { color: #4a2a9a; text-decoration: underline; text-decoration-color: #c9b3f0; text-underline-offset: 3px; }
+.wtbl a.sheet::after { content: " ↗"; color: #8f5ee0; font-weight: normal; font-size: 12px; }
+a.named { display: block; font-size: 14px; }
 
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
@@ -225,11 +228,14 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
   .wtbl tbody tr { background: #fff; border-color: #d9d3ea; }
   .wtbl tbody tr:hover td { background: transparent; }
   .wtbl td:not(:first-child)[data-k]::before { color: #77737f; }
-  .wtbl tbody tr { display: flex; flex-direction: column; }
-  .wtbl td:nth-child(2) { order: -1; font-size: 15px; }
+  /* 探索者名を1行目に、PLと区分を2行目に横並びにして縦幅を減らす */
+  .wtbl tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding: 8px 12px; }
+  .wtbl td { width: auto; }
+  .wtbl td:nth-child(2) { order: -1; width: 100%; font-size: 15px; }
   .wtbl td:first-child { font-size: 14px; }
+  .wtbl td:nth-child(n+4) { width: 100%; }
   .wtbl td:first-child[data-k]::before { content: attr(data-k) "："; color: #77737f; font-size: 12px; font-weight: normal; }
-  .wtbl td:nth-child(2)[data-k]::before { content: none; }
+  .wtbl td:nth-child(2)[data-k]::before, .wtbl td:nth-child(3)[data-k]::before { content: none; }
 }
 </style>
 </head>
@@ -496,11 +502,29 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
           i++;
         }
         var head = rows.shift() || [];
+        // 探索者の表：探索者名そのものをキャラシへのリンクにして、キャラシ列は出さない
+        var nameCol = head.indexOf("探索者名"), sheetCol = head.indexOf("キャラシ");
+        var sheet = {};
+        if (nameCol >= 0 && sheetCol >= 0) {
+          rows = rows.map(function (r, ri) {
+            if (/^https?:\/\/\S+$/.test(r[sheetCol] || "")) sheet[ri] = r[sheetCol];
+            return r.filter(function (_, k) { return k !== sheetCol; });
+          });
+          head = head.filter(function (_, k) { return k !== sheetCol; });
+        }
         var html = '<div class="tbl"><table><thead><tr>' + head.map(function (h) { return "<th>" + inline(h) + "</th>"; }).join("") + "</tr></thead><tbody>";
-        rows.forEach(function (r) {
+        rows.forEach(function (r, ri) {
           html += "<tr>" + r.map(function (v, k) {
             var key = head[k] || "";
             if (!v) return '<td class="dim" data-k="' + esc(key) + '">－</td>';
+            if (k === nameCol && sheet[ri]) return '<td data-k="' + esc(key) + '"><a class="sheet" href="' + esc(sheet[ri]) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + "</a></td>";
+            // 「駒の作り方 URL ／ 立ち絵の設定の仕方 URL」のように名前つきで並べたリンクは、名前をリンクにして1行ずつ出す
+            var segs = v.split(/\s*／\s*/), pairs = segs.map(function (x) { return x.match(/^(.+?)[：:\s]+(https?:\/\/\S+)$/); });
+            if (segs.length > 1 && pairs.every(Boolean)) {
+              return '<td data-k="' + esc(key) + '">' + pairs.map(function (m) {
+                return '<a class="named" href="' + esc(m[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1].trim()) + " ↗</a>";
+              }).join("") + "</td>";
+            }
             if (key === "区分") return '<td data-k="' + esc(key) + '"><span class="pill">' + esc(v) + "</span></td>";
             return '<td data-k="' + esc(key) + '">' + inline(v) + "</td>";
           }).join("") + "</tr>";

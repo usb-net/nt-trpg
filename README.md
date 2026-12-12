@@ -62,13 +62,9 @@ https://usb-net.github.io/nt-trpg/board.html
 
 | 用途 | URL | 備考 |
 | --- | --- | --- |
-| TRPG案内・キャラシ下書き帳 | https://usb-net.github.io/TRPG/ | 遊び方の説明を含む |
-| キャラシ下書き帳 | https://usb-net.github.io/TRPG/CSdraft.html | 新規探索者作成用 |
 | 調整さん | https://chouseisan.com/s?h=d0e2231eab284a6191a8f98472898653 | 必要に応じて更新 |
-| 議事録（Notion） | https://app.notion.com/p/ENTP-4070a6223ba581499d10c2f98068ee6f?source=copy_link | リボルバー時点の記録 |
 | シナリオ候補ページのデータ（スプレッドシート） | https://docs.google.com/spreadsheets/d/1qSWRHcKpm6VYFq0jiE2OBQEZxGbqHRYiysD2u5UaihM/edit | 投稿の修正・削除用。1行目とタブ名は変えない |
-| ココフォリア駒の作り方 | https://docs.ccfolia.com/pl-tutorial/character-edit | |
-| ココフォリア立ち絵の設定 | https://docs.ccfolia.com/pl-tutorial/character-edit/character-icon | |
+| ココフォリアの使い方 | 駒の作り方 https://docs.ccfolia.com/pl-tutorial/character-edit ／ 立ち絵の設定の仕方 https://docs.ccfolia.com/pl-tutorial/character-edit/character-icon | |
 | 蛍さんの初心者講座（Notion） | https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379 | 用語・キャラシの作り方・ココフォリアの駒の置き方・RPとごねのコツ |
 
 ## これまでの探索者

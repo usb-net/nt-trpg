@@ -203,6 +203,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .wtbl td.dim { color: #b5b1c2; }
 .wtbl a { color: #6b3fc4; }
 .wtbl .pill { border-color: #8f5ee0; color: #6b3fc4; }
+/* 探索者名を太字で目立たせ、PL名は控えめにする（表の2列目が探索者名） */
+.wtbl td:first-child { font-weight: normal; color: #55555c; }
+.wtbl td:nth-child(2) { font-weight: bold; }
 
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
@@ -222,6 +225,11 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
   .wtbl tbody tr { background: #fff; border-color: #d9d3ea; }
   .wtbl tbody tr:hover td { background: transparent; }
   .wtbl td:not(:first-child)[data-k]::before { color: #77737f; }
+  .wtbl tbody tr { display: flex; flex-direction: column; }
+  .wtbl td:nth-child(2) { order: -1; font-size: 15px; }
+  .wtbl td:first-child { font-size: 14px; }
+  .wtbl td:first-child[data-k]::before { content: attr(data-k) "："; color: #77737f; font-size: 12px; font-weight: normal; }
+  .wtbl td:nth-child(2)[data-k]::before { content: none; }
 }
 </style>
 </head>

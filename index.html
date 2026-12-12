@@ -194,6 +194,16 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .s-info b { color: #c79bff; margin-right: 4px; }
 .s-info .sub { padding-left: 1.2em; list-style: disc; }
 
+/* これまでの探索者：表を白背景・濃いグレー文字にする */
+.wtbl .tbl { background: #fff; border-color: #d9d3ea; }
+.wtbl th { background: #f3f0fa; color: #55555c; border-bottom-color: #d9d3ea; }
+.wtbl td { color: #2b2b30; }
+.wtbl tbody tr + tr td { border-top-color: #e6e2f0; }
+.wtbl tbody tr:hover td { background: #faf8fe; }
+.wtbl td.dim { color: #b5b1c2; }
+.wtbl a { color: #6b3fc4; }
+.wtbl .pill { border-color: #8f5ee0; color: #6b3fc4; }
+
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
   h1 { font-size: 28px; }
@@ -208,6 +218,10 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
   td:first-child { font-size: 15px; }
   td:not(:first-child)[data-k]::before { content: attr(data-k) "："; color: var(--muted); font-size: 12px; font-weight: normal; }
   td.dim { display: none; }
+  .wtbl .tbl { background: transparent; }
+  .wtbl tbody tr { background: #fff; border-color: #d9d3ea; }
+  .wtbl tbody tr:hover td { background: transparent; }
+  .wtbl td:not(:first-child)[data-k]::before { color: #77737f; }
 }
 </style>
 </head>
@@ -529,7 +543,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
         var hh = hero(s);
         if (hh) { h += hh; return; }
       }
-      var extra = /^今後の予定/.test(s.h) ? " light" : "";
+      var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : "";
       h += '<section class="panel ' + COLORS[n++ % COLORS.length] + extra + '"><h2>' + inline(s.h) + "</h2>" + s.body.join("") + "</section>";
     });
     return h;

@@ -170,23 +170,25 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 /* 予定：日付のある卓はカードに「あと◯日」を出す（紫系・角丸なし） */
 .panel.sched { --c: #c79bff; background: linear-gradient(160deg, #1b1830 0%, #171a23 100%); border-color: #332c4f; }
 .tcard {
-  background: rgba(14, 12, 24, .55); border: 1px solid #3a3258; border-radius: 0;
+  background: #fff; border: 1px solid #d9d3ea; border-radius: 0;
   padding: 14px 16px; margin-bottom: 10px;
 }
 .tcard:last-child { margin-bottom: 0; }
 .tc-head { display: flex; align-items: center; gap: 10px; }
-.tc-ic { flex: none; width: 24px; height: 24px; color: #c79bff; }
-.tc-head h4 { flex: 1; margin: 0; font-size: 17px; line-height: 1.4; color: var(--fg); }
+.tc-ic { flex: none; width: 24px; height: 24px; color: #8f5ee0; }
+.tc-head h4 { flex: 1; margin: 0; font-size: 17px; line-height: 1.4; color: #2b2b30; }
 .badge {
   flex: none; padding: 2px 12px; border-radius: 0; font-size: 13px; font-weight: bold;
   background: #c79bff; color: #1a1326; white-space: nowrap;
 }
 .badge.soon { background: #e48cff; }
-.badge.past { background: #3d3854; color: #a9a3c2; }
-.tc-date { margin: 8px 0 2px; font-size: 16px; color: #e4dcff; }
-.tc-desc { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.badge.past { background: #dcd8e6; color: #6a6577; }
+.tc-date { margin: 8px 0 2px; font-size: 16px; color: #3a3a40; }
+.tc-desc { margin: 4px 0 0; color: #55555c; font-size: 14px; line-height: 1.7; }
 .tc-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; }
+.sched > .tc-desc { color: var(--muted); }
 .sched a { color: #c9a8ff; }
+.sched .tcard a { color: #6b3fc4; }
 .s-info { margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .s-info li { margin: 4px 0; }
 .s-info b { color: #c79bff; margin-right: 4px; }
@@ -347,11 +349,31 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     }).join("") + "</div>";
   }
 
-  function card(title, date, desc, urls) {
-    var h = '<article class="tcard"><div class="tc-head">' + DICE + "<h4>" + esc(title) + "</h4>" + (date ? badge(date.t) : "") + "</div>";
-    if (date) h += '<div class="tc-date">' + date.mo + "月" + date.d + "日（" + date.wd + "）" + (date.time ? " " + esc(date.time) : "") + "</div>";
+  // 日付は1つでも複数でもよい（複数なら「12月15日（火）・16日（水）」のように1行にまとめる）
+  function dateLine(ds, note) {
+    var prev = null;
+    var txt = ds.map(function (d) {
+      var s = (prev && prev.mo === d.mo ? "" : d.mo + "月") + d.d + "日（" + d.wd + "）" + (d.time ? " " + d.time : "");
+      prev = d;
+      return s;
+    }).join("・");
+    return txt + (note ? " " + note : "");
+  }
+
+  function card(title, ds, desc, urls, note) {
+    var h = '<article class="tcard"><div class="tc-head">' + DICE + "<h4>" + esc(title) + "</h4>" + (ds ? badge(ds[0].t) : "") + "</div>";
+    if (ds) h += '<div class="tc-date">' + esc(dateLine(ds, note)) + "</div>";
     if (desc) h += '<p class="tc-desc">' + esc(desc) + "</p>";
     return h + links(urls) + "</article>";
+  }
+
+  // 説明文から、日付の行に出した日付と「開始時刻未定」を外す
+  function dropDates(desc, ds, note) {
+    ds.forEach(function (d) { desc = desc.split(d.raw).join(""); });
+    if (note) desc = desc.split(note).join("");
+    var prev;
+    do { prev = desc; desc = desc.replace(/(^|。)[\s・、,]*。/g, "$1"); } while (desc !== prev);
+    return desc.replace(/^[\s・、。]+/, "");
   }
 
   function schedule(next, plan) {
@@ -374,7 +396,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
       ["状況", "探索者"].forEach(function (k) { if (kv[k]) desc += k + "：" + kv[k] + (/[。]$/.test(kv[k]) ? "" : "。"); });
       if (rest) desc += (/[。]$/.test(rest) ? rest : rest + "。");
       var future = ds.filter(function (d) { return d.t >= TODAY; });
-      if (ds.length) (future.length ? future : ds).forEach(function (d) { dated.push({ d: d, html: card(it.title, d, desc, it.urls) }); });
+      if (ds.length) (future.length ? future : ds).forEach(function (d) { dated.push({ d: d, html: card(it.title, [d], desc, it.urls) }); });
       else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
       order.forEach(function (k) {
         if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;
@@ -389,10 +411,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
         var it = splitItem(t);
         var fut = findDates(t).filter(function (d) { return d.t >= TODAY; });
         if (fut.length) {
-          fut.forEach(function (d) {
-            if (!d.time && /開始時刻未定/.test(t)) d.time = "開始時刻未定";
-            dated.push({ d: d, html: card(it.title, d, it.desc, it.urls) });
-          });
+          // 1つの卓に日付が複数あっても、カードは1枚にして一番近い日で残り日数を出す
+          var note = !fut.some(function (d) { return d.time; }) && /開始時刻未定/.test(t) ? "開始時刻未定" : "";
+          dated.push({ d: fut[0], html: card(it.title, fut, dropDates(it.desc, findDates(t), note), it.urls, note) });
         } else undated.push(card(it.title, undefined, it.desc, it.urls));
       });
     }

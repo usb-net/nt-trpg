@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NT卓 アンケート</title>
+<style>
+:root {
+  --bg: #12141a;
+  --panel: #1b1e27;
+  --line: #2c3040;
+  --fg: #e8e6e1;
+  --muted: #9a9cab;
+  --accent: #7fb2ff;
+  --accent-2: #c79bff;
+  --ok: #7ddf9a;
+  --ng: #ff8f8f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  padding: 24px 14px 64px;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+nav {
+  display: flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  padding: 10px 0 0; margin-bottom: 14px; border-bottom: 3px solid #c79bff;
+  background: var(--bg, #0e1016);
+}
+nav::-webkit-scrollbar { display: none; }
+nav a {
+  flex: none; padding: 8px 16px; border: 1px solid #4a4070; border-bottom: 0; border-radius: 0;
+  color: #d6d0ea; text-decoration: none; font-size: 13px; background: #2c2645;
+}
+nav a:hover { color: #fff; background: #3a3260; text-decoration: none; }
+nav a[aria-current="page"] {
+  color: #1a1326; font-weight: bold; background: #c79bff; border-color: #c79bff;
+}
+nav a[target="_blank"] { font-size: 12px; color: #86B9BB; background: #2F5D62; border-color: #86B9BB; }
+nav a[target="_blank"]:hover { color: #fff; background: #3b7279; }
+nav a:not([target]) + a[target="_blank"] { margin-left: auto; }
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .04em; }
+.lead { color: var(--muted); margin: 0 0 20px; font-size: 13px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+h2 { font-size: 16px; margin: 0 0 6px; }
+.intro { margin: 0 0 14px; font-size: 14px; }
+.field { margin-bottom: 14px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+label, .q { display: block; font-size: 13px; color: var(--fg); margin-bottom: 4px; font-weight: bold; }
+.sub { display: block; font-size: 12px; color: var(--muted); font-weight: normal; margin-bottom: 4px; }
+input[type="text"], textarea {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: #11131a; color: var(--fg); font: inherit;
+}
+textarea { min-height: 84px; resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.choices { display: flex; flex-direction: column; gap: 6px; }
+.choices label {
+  display: flex; align-items: center; gap: 8px; font-weight: normal; margin: 0;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.choices input { accent-color: var(--accent-2); }
+.choices label:has(input:checked) { border-color: var(--accent-2); background: rgba(199, 155, 255, .08); }
+.actions { margin-top: 6px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn {
+  padding: 9px 24px; border-radius: 8px; border: 0; cursor: pointer; font: inherit; font-weight: bold;
+  background: var(--accent); color: #0d1320;
+}
+.btn:disabled { opacity: .45; cursor: default; }
+.msg { font-size: 13px; }
+.msg.ok { color: var(--ok); }
+.msg.ng { color: var(--ng); }
+.foot { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="./">総合ページ</a>
+    <a href="logs.html">セッションログ</a>
+    <a href="board.html">シナリオ候補</a>
+    <a href="survey.html" aria-current="page">アンケート</a>
+    <a href="https://usb-net.github.io/TRPG/" target="_blank" rel="noopener">TRPG案内 ↗</a>
+    <a href="https://usb-net.github.io/TRPG/CSdraft.html" target="_blank" rel="noopener">キャラシ下書き帳 ↗</a>
+  </nav>
+  <h1>NT卓 アンケート</h1>
+  <p class="lead">回答はKP（斑）だけが見るスプレッドシートに記録され、このページや他のPLには公開されない。</p>
+
+  <form class="panel" id="form" novalidate>
+    <h2>GGG 事前ヒアリング：会いたい人</h2>
+    <p class="intro">GGGでは、訓練で好成績を収めると、ご褒美として「探索者が会いたい人」に会わせてもらえる場面がある。本番で慌てないよう、探索者ごとに教えてほしい。決まっていない項目は空欄か「未定」で構わない。</p>
+
+    <div class="grid">
+      <div>
+        <label for="pl">PL名</label>
+        <input type="text" id="pl" list="pl-list" autocomplete="off" maxlength="30" required>
+        <datalist id="pl-list"><option value="發"><option value="景"><option value="蛍"><option value="昏"></datalist>
+      </div>
+      <div>
+        <label for="pc">探索者名</label>
+        <input type="text" id="pc" maxlength="40">
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="q">1. 会わせてもらえるなら会いたい人はいる？</span>
+      <div class="choices" role="radiogroup">
+        <label><input type="radio" name="meet" value="いる" checked> いる</label>
+        <label><input type="radio" name="meet" value="特にいない"> 特にいない</label>
+        <label><input type="radio" name="meet" value="怪しいので誘いには乗らない"> 怪しいので誘いには乗らない</label>
+      </div>
+    </div>
+
+    <div id="detail">
+      <div class="field">
+        <label for="who">2. 会いたい人</label>
+        <span class="sub">存命の人でも、すでに亡くなった人でもいい。家族・友人・恩師・過去の事件で関わった人物など、関係も問わない。</span>
+        <input type="text" id="who" maxlength="200">
+      </div>
+      <div class="field">
+        <label for="relation">3. その人との関係</label>
+        <span class="sub">どういう間柄か、最後に会ったのはいつ頃か、今どうしているか（故人ならその経緯）など、分かる範囲で。</span>
+        <textarea id="relation" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="speech">4. 呼び方と話し方</label>
+        <span class="sub">探索者がその人をどう呼ぶか、その人から探索者がどう呼ばれるか。口調や雰囲気、台詞の例があると助かる。</span>
+        <textarea id="speech" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="memory">5. 会話に出してほしい思い出</label>
+        <textarea id="memory" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="ng">6. 触れないでほしいこと</label>
+        <textarea id="ng" maxlength="1000"></textarea>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="note">その他、KPに伝えておきたいこと</label>
+      <textarea id="note" maxlength="1000"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn" id="send">送信する</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+    <p class="foot">同じPL名で送り直すと、前の回答を上書きする。入力中の内容はこの端末のブラウザに一時保存される。</p>
+  </form>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // 窓口（Apps Script）のURL。シナリオ候補（board.html）と同じ …/exec
+  var API = "https://script.google.com/macros/s/AKfycbxwGlkaNIhF6HoDRxcUPCMwBGxMS96wMHflFa5WCOPHZDbgYv9aVG5MgO75B4jiZgo/exec";
+  var ID = "ggg-meet";
+  var KEYS = ["pl", "pc", "who", "relation", "speech", "memory", "ng", "note"];
+  var DRAFT = "nt-survey-" + ID;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var form = $("#form"), msg = $("#msg"), send = $("#send");
+
+  function meet() {
+    var r = form.querySelector('input[name="meet"]:checked');
+    return r ? r.value : "";
+  }
+  function toggle() { $("#detail").hidden = meet() !== "いる"; }
+
+  function collect() {
+    var d = { meet: meet() };
+    KEYS.forEach(function (k) { d[k] = $("#" + k).value.trim(); });
+    return d;
+  }
+
+  // 下書き（ブラウザが保存を許さない場合は何もしない）
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT, JSON.stringify(collect())); } catch (_) {}
+  }
+  function loadDraft() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch (_) {}
+    if (!d) return;
+    KEYS.forEach(function (k) { if (d[k]) $("#" + k).value = d[k]; });
+    var r = form.querySelector('input[name="meet"][value="' + d.meet + '"]');
+    if (r) r.checked = true;
+  }
+
+  function show(text, ok) {
+    msg.textContent = text;
+    msg.className = "msg " + (ok ? "ok" : "ng");
+  }
+
+  form.addEventListener("change", function () { toggle(); saveDraft(); });
+  form.addEventListener("input", saveDraft);
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var d = collect();
+    if (!d.pl) { show("PL名を入れてください", false); $("#pl").focus(); return; }
+    var answers = { meet: d.meet, note: d.note };
+    if (d.meet === "いる") {
+      ["who", "relation", "speech", "memory", "ng"].forEach(function (k) { answers[k] = d[k]; });
+    }
+    send.disabled = true;
+    show("送信中…", true);
+    fetch(API, {
+      method: "POST", credentials: "omit",
+      body: JSON.stringify({ action: "survey", id: ID, pl: d.pl, pc: d.pc, answers: answers })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("");
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || "");
+      show(j.data && j.data.updated ? "前の回答を上書きして保存しました。" : "送信しました。ありがとうございます。", true);
+    }).catch(function (e) {
+      var m = e && e.message;
+      show(m && !/fetch|network|Load failed/i.test(m) ? m : "うまく送れませんでした。少し待ってからもう一度試してください", false);
+    }).then(function () { send.disabled = false; });
+  });
+
+  loadDraft();
+  toggle();
+})();
+</script>
+</body>
+</html>

@@ -14,6 +14,9 @@
  * ボードの「URLから取得」は、BOOTH・pixivのページ情報からシナリオ名・種類・形式を推測して返す（保存はしない）。
  * 「種類」列は TRPG／マダミス／2人用／2人用マダミス／メモ のいずれか（2人用＝2人で遊べるTRPG）。それ以外の値は「未分類」の候補として表示される。
  * 総合ページの「調整さんの候補日」は、このスクリプトが調整さんの出欠表CSVを読んで人数だけを返している。
+ * アンケート（survey.html）の回答は、SURVEY_BOOK の別スプレッドシート（KP用・非公開）に書く。
+ *   ボードの一覧（doGet）には一切出さない。同じPL名で送り直すと、その行を上書きする。
+ *   SURVEY_BOOK を追加したあとは、エディタで testSurveyBook を一度実行して、別ファイルへのアクセスを承認する。
  *   コードを貼り替えたら「デプロイ」→「デプロイを管理」→ 鉛筆 → バージョン「新バージョン」→「デプロイ」（URLは変わらない）。
  */
 
@@ -22,6 +25,46 @@ var HEAD = ["日時", "種類", "シナリオ名", "URL", "形式・人数など
 var MEMO = "メモ";
 var GENRES = ["TRPG", "マダミス", "2人用", "2人用マダミス"];
 var MAX_LIST = 300;
+
+// ---- アンケート ----
+// 回答を書くスプレッドシート（NT卓 アンケート回答（KP用・非公開））
+var SURVEY_BOOK = "1RTL5kLXkWsXXYZBzQS2mniu0E61sygjV2g716X7Wv50";
+// アンケートの種類。id ごとにシートを分け、列は fields の順に並ぶ
+var SURVEYS = {
+  "ggg-meet": {
+    sheet: "GGG 会いたい人",
+    fields: [["meet", "会いたい人の有無"], ["who", "会いたい人"], ["relation", "関係"], ["speech", "呼び方・話し方"],
+      ["memory", "使ってほしい思い出"], ["ng", "触れないでほしいこと"], ["note", "その他"]]
+  }
+};
+
+// 改行は残して長さだけ切る（アンケートの自由記述用）
+function text_(v, n) {
+  return String(v == null ? "" : v).replace(/\r\n?/g, "\n").replace(/\t/g, " ").trim().slice(0, n);
+}
+
+function survey_(b) {
+  var def = SURVEYS[String(b.id || "")];
+  if (!def) return json_({ ok: false, error: "アンケートが見つかりません" });
+  var pl = clip_(b.pl, 30), pc = clip_(b.pc, 40), a = b.answers || {};
+  if (!pl) return json_({ ok: false, error: "PL名を入れてください" });
+  var book = SpreadsheetApp.openById(SURVEY_BOOK);
+  var head = ["日時", "PL", "探索者"].concat(def.fields.map(function (f) { return f[1]; }));
+  var sh = book.getSheetByName(def.sheet);
+  if (!sh) {
+    sh = book.insertSheet(def.sheet);
+    sh.appendRow(head);
+    sh.setFrozenRows(1);
+  }
+  var row = [new Date(), safe_(pl), safe_(pc)].concat(def.fields.map(function (f) { return safe_(text_(a[f[0]], 1000)); }));
+  var n = sh.getLastRow() - 1, at = 0;
+  if (n > 0) {
+    var names = sh.getRange(2, 2, n, 1).getValues();
+    for (var i = 0; i < names.length; i++) if (String(names[i][0]).replace(/^'/, "") === pl) { at = i + 2; break; }
+  }
+  if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  return json_({ ok: true, data: { saved: true, updated: !!at } });
+}
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -116,6 +159,7 @@ function doPost(e) {
     if (b.action === "status") return setStatus_(b);
     if (b.action === "edit") return edit_(b);
     if (b.action === "vote") return vote_(b);
+    if (b.action === "survey") return survey_(b);
     if (b.action !== "add") return json_({ ok: false, error: "不明な操作です" });
 
     var kind = b.kind === "memo" ? "memo" : "scenario";
@@ -302,6 +346,11 @@ function format_(name, tags, desc, fields) {
 function testLookup() {
   Logger.log(lookup_({ url: "https://booth.pm/ja/items/2274429" }).getContent());
   Logger.log(lookup_({ url: "https://www.pixiv.net/novel/show.php?id=8886254" }).getContent());
+}
+
+/** アンケート用：エディタで一度実行すると、回答用スプレッドシートへのアクセスの承認画面が出る */
+function testSurveyBook() {
+  Logger.log(SpreadsheetApp.openById(SURVEY_BOOK).getName());
 }
 
 /** 初回だけ手動で実行：見出し付きの「投稿」シートを作る */

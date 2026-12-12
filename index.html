@@ -656,8 +656,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         if (hh) { h += hh; return; }
       }
       var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : s.ltbl ? " ltbl" : "";
-      // KP向けの案内は見出しだけ出しておき、押すと開く（初期状態は閉じる）
-      if (/^KP向け/.test(s.h)) {
+      // KP向けの案内・通過記録の書き方・リプレイ用プロンプトは見出しだけ出しておき、押すと開く（初期状態は閉じる）
+      if (/^(KP向け|通過記録の書き方|小説風リプレイ)/.test(s.h)) {
         h += '<section class="panel fold ' + COLORS[n++ % COLORS.length] + extra + '"><details><summary><h2>' + inline(s.h) + "</h2></summary>" + s.body.join("") + "</details></section>";
         return;
       }

@@ -287,6 +287,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   var BOARD = SITE + "board.html";
   // 蛍さんの初心者講座：タイトル下のボタンと同じリンクだけを案内する行・表の行はページに出さない
   var KOZA = "https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379";
+  // シナリオ候補ページの下部に同じ案内があるリンク（共通リンクの表には出さない）
+  var HIDE_LINKS = [KOZA, "https://docs.google.com/spreadsheets/d/1qSWRHcKpm6VYFq0jiE2OBQEZxGbqHRYiysD2u5UaihM/edit"];
   var COLORS = ["c-violet", "c-teal", "c-amber", "c-pink", "c-green", "c-blue"];
 
   function esc(s) {
@@ -558,7 +560,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         var urlCol = head.indexOf("URL");
         if (cur && urlCol > 0) {
           cur.ltbl = true;
-          rows = rows.filter(function (r) { return r[urlCol] !== KOZA; }).map(function (r) {
+          rows = rows.filter(function (r) { return HIDE_LINKS.indexOf(r[urlCol]) < 0; }).map(function (r) {
             var u = r[urlCol] || "", label = r[0] || "";
             if (/^https?:\/\/\S+$/.test(u)) label = { href: u, t: label };
             else if (u) label = { t: label, more: u };

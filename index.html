@@ -285,6 +285,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   "use strict";
   var SITE = "https://usb-net.github.io/nt-trpg/";
   var BOARD = SITE + "board.html";
+  // 蛍さんの初心者講座：タイトル下のボタンと同じリンクだけを案内する行・表の行はページに出さない
+  var KOZA = "https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379";
   var COLORS = ["c-violet", "c-teal", "c-amber", "c-pink", "c-green", "c-blue"];
 
   function esc(s) {
@@ -527,7 +529,9 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
           i++;
         }
         if (cur) items.forEach(function (it) { cur.items.push(it.t); cur.kids.push(it.kids); });
-        out("<ul>" + items.map(function (it) {
+        out("<ul>" + items.filter(function (it) {
+          return !(it.t.slice(-KOZA.length) === KOZA && !it.kids.length);
+        }).map(function (it) {
           return "<li>" + (it.t ? inline(it.t) : "&nbsp;") + sub(it.kids) + "</li>";
         }).join("") + "</ul>");
         continue;
@@ -554,7 +558,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         var urlCol = head.indexOf("URL");
         if (cur && urlCol > 0) {
           cur.ltbl = true;
-          rows = rows.map(function (r) {
+          rows = rows.filter(function (r) { return r[urlCol] !== KOZA; }).map(function (r) {
             var u = r[urlCol] || "", label = r[0] || "";
             if (/^https?:\/\/\S+$/.test(u)) label = { href: u, t: label };
             else if (u) label = { t: label, more: u };
@@ -619,7 +623,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         (m ? '<span class="mark">' + esc(m[1]) + "</span> " + esc(m[2]) : esc(title)) + "</h1>";
     }
     if (lead.length) h += '<div class="lead">' + lead.join("") + "</div>";
-    h += '<a class="btn headbtn" href="https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379" target="_blank" rel="noopener noreferrer">蛍さんの初心者講座 ↗</a>';
+    h += '<a class="btn headbtn" href="' + KOZA + '" target="_blank" rel="noopener noreferrer">蛍さんの初心者講座 ↗</a>';
     h += "</header>";
 
     // 次回卓と今後の予定（箇条書きだけのとき）はまとめて予定カードにする
@@ -645,10 +649,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       if (sched && s === (nextSec || planSec)) { h += sched; return; }
       if (sched && s === planSec) { n++; return; } // 後ろのセクションの色を今までと同じにする
       // セッションログは別ページ（logs.html）で表示する
-      if (s.h === "セッションログ・ココフォリア部屋") {
-        h += '<section class="panel ' + COLORS[n++ % COLORS.length] + '"><h2>セッションログ</h2><p>これまでのログとココフォリア部屋は別ページにまとめている。</p><a class="btn" href="logs.html">セッションログを開く</a></section>';
-        return;
-      }
+      // （上のタブから開けるので、総合ページには欄を出さない）
+      if (s.h === "セッションログ・ココフォリア部屋") return;
       // ログ詳細はセッションログページの各カードに折りたたんで表示する
       if (s.h === "ログ詳細") return;
       // 遊びたいシナリオ・自由メモは上のタブ「シナリオ候補」と重なるので、ページには出さない（READMEには残す）

@@ -209,6 +209,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .wtbl a.sheet { color: #4a2a9a; text-decoration: underline; text-decoration-color: #c9b3f0; text-underline-offset: 3px; }
 .wtbl a.sheet::after { content: " ↗"; color: #8f5ee0; font-weight: normal; font-size: 12px; }
 a.named { display: block; font-size: 14px; }
+a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
+.sublinks { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 10px; font-weight: normal; font-size: 13px; }
+.ltbl td:not(:first-child) { color: var(--muted); font-size: 13px; }
 
 /* スマホでは表をカード状に */
 @media (max-width: 640px) {
@@ -224,6 +227,9 @@ a.named { display: block; font-size: 14px; }
   td:first-child { font-size: 15px; }
   td:not(:first-child)[data-k]::before { content: attr(data-k) "："; color: var(--muted); font-size: 12px; font-weight: normal; }
   td.dim { display: none; }
+  .ltbl tbody tr { padding: 8px 12px; }
+  .ltbl td:not(:first-child)[data-k]::before { content: none; }
+  .ltbl .sublinks { display: flex; margin: 2px 0 0; }
   .wtbl .tbl { background: transparent; }
   .wtbl tbody tr { background: #fff; border-color: #d9d3ea; }
   .wtbl tbody tr:hover td { background: transparent; }
@@ -512,10 +518,31 @@ a.named { display: block; font-size: 14px; }
           });
           head = head.filter(function (_, k) { return k !== sheetCol; });
         }
+        // 共通リンク：件名そのものをリンクにして、URLの列は出さない
+        var urlCol = head.indexOf("URL");
+        if (cur && cur.h === "共通リンク" && urlCol > 0) {
+          rows = rows.map(function (r) {
+            var u = r[urlCol] || "", label = r[0] || "";
+            if (/^https?:\/\/\S+$/.test(u)) label = { href: u, t: label };
+            else if (u) label = { t: label, more: u };
+            return [label].concat(r.filter(function (_, k) { return k !== 0 && k !== urlCol; }));
+          });
+          head = head.filter(function (_, k) { return k !== urlCol; });
+        }
         var html = '<div class="tbl"><table><thead><tr>' + head.map(function (h) { return "<th>" + inline(h) + "</th>"; }).join("") + "</tr></thead><tbody>";
         rows.forEach(function (r, ri) {
           html += "<tr>" + r.map(function (v, k) {
             var key = head[k] || "";
+            if (v && typeof v === "object") {
+              var cell = v.href ? '<a class="ttl" href="' + esc(v.href) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + "</a>" : esc(v.t);
+              if (v.more) {
+                var ms = v.more.split(/\s*／\s*/).map(function (x) { return x.match(/^(.+?)[：:\s]+(https?:\/\/\S+)$/); });
+                cell += ms.every(Boolean) ? '<span class="sublinks">' + ms.map(function (m) {
+                  return '<a href="' + esc(m[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1].trim()) + " ↗</a>";
+                }).join("") + "</span>" : " " + inline(v.more);
+              }
+              return '<td data-k="' + esc(key) + '">' + cell + "</td>";
+            }
             if (!v) return '<td class="dim" data-k="' + esc(key) + '">－</td>';
             if (k === nameCol && sheet[ri]) return '<td data-k="' + esc(key) + '"><a class="sheet" href="' + esc(sheet[ri]) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + "</a></td>";
             // 「駒の作り方 URL ／ 立ち絵の設定の仕方 URL」のように名前つきで並べたリンクは、名前をリンクにして1行ずつ出す
@@ -575,7 +602,7 @@ a.named { display: block; font-size: 14px; }
         var hh = hero(s);
         if (hh) { h += hh; return; }
       }
-      var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : "";
+      var extra = /^今後の予定/.test(s.h) ? " light" : s.h === "これまでの探索者" ? " wtbl" : s.h === "共通リンク" ? " ltbl" : "";
       h += '<section class="panel ' + COLORS[n++ % COLORS.length] + extra + '"><h2>' + inline(s.h) + "</h2>" + s.body.join("") + "</section>";
     });
     return h;

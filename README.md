@@ -6,7 +6,9 @@
 
 - シナリオ：首吊りアパート（KP：蛍／PL：昏・景・斑／観戦：發）
 - 日程：12/14（月）24時〜、12/19（土）21時〜（テキセ6時間前後）
-- 探索者：リボルバーのときの探索者を使用
+- 探索者：リボルバー・フカシカのときの探索者のほか、別の探索者や新規でも可。目星・聞き耳・医学があれば十分（蛍さんより）。景さんは新規、斑は https://iachara.com/view/15713464 でKP確認中、昏さんは検討中。
+- ロスト率：小（暴れなければほぼない）。SANチェックは多め（蛍さんより）。
+- ココフォリア部屋：https://ccfolia.com/rooms/zXU4VZ5R9 （音が鳴ります）
 - 調整さん：https://chouseisan.com/s?h=d0e2231eab284a6191a8f98472898653 （2027/2/28まで、各日21時〜）
 - 不在：景さん 3/1〜3/7（確定申告前の一週間ほど。暫定）
 - その次：空いている日とプレイ時間から絞る。候補は「シナリオ候補」ページへ。
@@ -19,7 +21,7 @@
 - フカシカ▲▲▲：昏さん・翠さん。KPレスの練習を兼ね、通過済みの翠さんがサポート。
 - 發さんのタイマン（KP蛍さん／https://booth.pm/ja/items/6538538 ）：思考実験やRPで探索者を深掘りするシナリオ。事前アンケートあり。日程未定。
 - カタシロ（KP蛍さん／PL斑）：12/15（火）・12/16（水）。開始時刻未定。
-- グググラ（https://nibibi-trpg.booth.pm/items/7937123 ）：2/5（金）22時〜・2/6（土）22時〜・2/12（金）22時〜。予備日：2月13日（土）。KP斑。4PL＋KPC。継続探索者限定（初対面・既知不問）。事前アンケートは2月1日（日）まで。 https://usb-net.github.io/nt-trpg/survey.html
+- グググラ（https://nibibi-trpg.booth.pm/items/7937123 ）：2/5（金）22時〜・2/6（土）22時〜・2/12（金）22時〜。予備日：2月13日（土）。KP斑。4PL＋KPC。継続探索者限定（初対面・既知不問）。ロスト率：中（SAN値が50未満の探索者は、ロスト率が上昇する／調整するかも）。会いたい人に会う場面は他のPLにも見える形で進めるが、探索者は別室にいる扱いなので、他の探索者はその場面を知らない。事前アンケートは2月1日（日）まで。 https://usb-net.github.io/nt-trpg/survey.html
 - かがみの（第四境界のTRPG版、1人用）：斑が所持。遊びたい人には部屋を作るので声をかける。 https://www.kagamino-trpg.net/
 
 ## キャラシ作成（蛍さんの卓のハウスルール要約）
@@ -93,6 +95,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | フカシカ▲▲▲（KPレス／斑・業・蛍）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/fukashika_replay.html | https://ccfolia.com/rooms/44Dm2WM3- |
 | 黒の家、サウスウィック家の7つの席（斑、景）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
+| 首吊りアパート（蛍KP／昏・景・斑） |  | https://ccfolia.com/rooms/zXU4VZ5R9 |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
 ## ログ詳細

@@ -306,7 +306,23 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   }
 
   // URLはURLそのものを表示してリンクにする。シナリオ候補のURLだけはボタンにする
+  // [名前](URL) の書き方は、名前そのものをリンクにする
+  var MDLINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+  function mdLink(text, url) {
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + " ↗</a>";
+  }
+  function plainWithLinks(s) {
+    var out = "", last = 0, m;
+    MDLINK.lastIndex = 0;
+    while ((m = MDLINK.exec(s))) { out += esc(s.slice(last, m.index)) + mdLink(m[1], m[2]); last = MDLINK.lastIndex; }
+    return out + esc(s.slice(last));
+  }
   function inline(s) {
+    var links = [];
+    s = s.replace(MDLINK, function (_, t, u) { links.push(mdLink(t, u)); return "\u0000" + (links.length - 1) + "\u0000"; });
+    return inlineUrls(s).replace(/\u0000(\d+)\u0000/g, function (_, i) { return links[+i]; });
+  }
+  function inlineUrls(s) {
     return esc(s).replace(/https?:\/\/[^\s<|）)]+/g, function (u) {
       var raw = u.replace(/&amp;/g, "&");
       if (raw === BOARD) return '<a class="btn" href="board.html">シナリオ候補を開く</a>';
@@ -445,7 +461,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   function card(title, ds, desc, urls, note) {
     var h = '<article class="tcard"><div class="tc-head">' + DICE + "<h4>" + esc(title) + "</h4>" + (ds ? badge(ds[0].t) : "") + "</div>";
     if (ds) h += '<div class="tc-date">' + esc(dateLine(ds, note)) + "</div>";
-    if (desc) h += '<p class="tc-desc">' + esc(desc) + "</p>";
+    if (desc) h += '<p class="tc-desc">' + plainWithLinks(desc) + "</p>";
     return h + links(urls) + "</article>";
   }
 

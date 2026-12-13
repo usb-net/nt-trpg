@@ -205,6 +205,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .badge.past { background: #dcd8e6; color: #6a6577; }
 .tc-date { margin: 4px 0 0; font-size: 16px; color: #3a3a40; }
 .tc-desc { margin: 2px 0 0; color: #55555c; font-size: 14px; line-height: 1.6; }
+.tc-room { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.sched .tcard a.btn.room { margin-top: 0; padding: 7px 16px; font-size: 13px; background: #c79bff; color: #1a1326; }
+.tc-room-note { font-size: 12px; color: #6b6478; }
 .tc-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; }
 .sched > .tc-desc { color: var(--muted); }
 .sched a { color: #c9a8ff; }
@@ -458,11 +461,11 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     return txt + (note ? " " + note : "");
   }
 
-  function card(title, ds, desc, urls, note) {
+  function card(title, ds, desc, urls, note, extra) {
     var h = '<article class="tcard"><div class="tc-head">' + DICE + "<h4>" + esc(title) + "</h4>" + (ds ? badge(ds[0].t) : "") + "</div>";
     if (ds) h += '<div class="tc-date">' + esc(dateLine(ds, note)) + "</div>";
     if (desc) h += '<p class="tc-desc">' + plainWithLinks(desc) + "</p>";
-    return h + links(urls) + "</article>";
+    return h + (extra || "") + links(urls) + "</article>";
   }
 
   // 説明文から、日付の行に出した日付と「開始時刻未定」を外す
@@ -498,11 +501,18 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       var future = ds.filter(function (d) { return d.t >= TODAY; });
       // 日付が複数あってもカードは1枚にまとめ、一番近い日で残り日数を出す
       var use = future.length ? future : ds;
+      // ココフォリア部屋はカードの中にボタンで出す（注意書きはボタンの横に添える）
+      var room = "", rm = (kv["ココフォリア部屋"] || "").match(/^(https?:\/\/[^\s<|）)]+)\s*(.*)$/);
+      if (rm) {
+        var rnote = trimSep(rm[2].replace(/^[（(]|[）)]$/g, ""));
+        room = '<div class="tc-room"><a class="btn room" href="' + esc(rm[1]) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く ↗</a>' + (rnote ? '<span class="tc-room-note">' + esc(rnote) + "</span>" : "") + "</div>";
+      }
       ds.forEach(function (d) { BOOKED[d.t] = 1; });
-      if (ds.length) dated.push({ d: use[0], html: card(it.title, use, desc, it.urls) });
+      if (ds.length) dated.push({ d: use[0], html: card(it.title, use, desc, it.urls, "", room) });
       else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
       order.forEach(function (k) {
         if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;
+        if (k === "ココフォリア部屋" && room) return;
         // 「その次」や完走・終了の報告はカードの下に出さない
         if (k === "その次" || /完走|終了/.test(kv[k])) return;
         var lead = kv[k].match(/^(https?:\/\/[^\s<|）)]+)\s*(.*)$/);

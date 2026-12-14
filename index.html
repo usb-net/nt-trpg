@@ -531,10 +531,15 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         var proom = "";
         it.urls = it.urls.filter(function (u) {
           if (proom || !/^https?:\/\/ccfolia\.com\/rooms\//.test(u)) return true;
-          proom = '<div class="tc-room"><a class="btn room" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く ↗</a></div>';
+          proom = u;
           return false;
         });
-        if (proom) it.desc = it.desc.replace(/ココフォリア部屋[：:]\s*[。、]?/g, "");
+        if (proom) {
+          // 「ココフォリア部屋：URL （注意書き）」の注意書きはボタンの横に添える
+          var pn = it.desc.match(/ココフォリア部屋[：:]\s*[（(]([^）)]*)[）)]/);
+          it.desc = it.desc.replace(/ココフォリア部屋[：:]\s*(?:[（(][^）)]*[）)])?\s*[。、]?/g, "");
+          proom = '<div class="tc-room"><a class="btn room" href="' + esc(proom) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く ↗</a>' + (pn && trimSep(pn[1]) ? '<span class="tc-room-note">' + esc(trimSep(pn[1])) + "</span>" : "") + "</div>";
+        }
         var fut = findDates(t).filter(function (d) { return d.t >= TODAY; });
         if (fut.length) {
           fut.forEach(function (d) { BOOKED[d.t] = 1; });

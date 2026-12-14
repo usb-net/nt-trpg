@@ -421,8 +421,10 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
 
   // 「名前（補足）：内容」を名前・説明・リンクに分ける
   function splitItem(t) {
-    var urls = [];
-    var noUrl = t.replace(/https?:\/\/[^\s<|）)]+/g, function (u) { urls.push(u); return ""; });
+    var urls = [], mdl = [];
+    // [名前](URL) は文中の名前リンクとして残す（括弧の読み取りに混ざらないよう、いったん印に置き換える）
+    var noUrl = t.replace(/\[[^\]]+\]\(https?:\/\/[^)\s]+\)/g, function (x) { mdl.push(x); return "\u0001" + (mdl.length - 1) + "\u0001"; })
+      .replace(/https?:\/\/[^\s<|）)]+/g, function (u) { urls.push(u); return ""; });
     var m = noUrl.match(/^([^（(：:]+?)\s*(?:[（(]([^）)]*)[）)])?\s*[：:]\s*([\s\S]*)$/);
     var title, parts = [];
     if (m) {
@@ -435,8 +437,9 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       if (p && trimSep(p[2])) parts.push(trimSep(p[2]));
       if (p && trimSep(p[3])) parts.push(trimSep(p[3]));
     }
-    var desc = parts.map(function (x) { return /[。！？]$/.test(x) ? x : x + "。"; }).join("");
-    return { title: title, desc: desc, urls: urls };
+    var back = function (x) { return x.replace(/\u0001(\d+)\u0001/g, function (_, n) { return mdl[+n]; }); };
+    var desc = back(parts.map(function (x) { return /[。！？]$/.test(x) ? x : x + "。"; }).join(""));
+    return { title: back(title), desc: desc, urls: urls };
   }
 
   function links(urls) {
@@ -524,13 +527,21 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     if (plan) {
       plan.items.forEach(function (t) {
         var it = splitItem(t);
+        // ココフォリア部屋のURLは、次回卓と同じ「ココフォリア部屋を開く」ボタンにする
+        var proom = "";
+        it.urls = it.urls.filter(function (u) {
+          if (proom || !/^https?:\/\/ccfolia\.com\/rooms\//.test(u)) return true;
+          proom = '<div class="tc-room"><a class="btn room" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く ↗</a></div>';
+          return false;
+        });
+        if (proom) it.desc = it.desc.replace(/ココフォリア部屋[：:]\s*[。、]?/g, "");
         var fut = findDates(t).filter(function (d) { return d.t >= TODAY; });
         if (fut.length) {
           fut.forEach(function (d) { BOOKED[d.t] = 1; });
           // 1つの卓に日付が複数あっても、カードは1枚にして一番近い日で残り日数を出す
           var note = !fut.some(function (d) { return d.time; }) && /開始時刻未定/.test(t) ? "開始時刻未定" : "";
-          dated.push({ d: fut[0], html: card(it.title, fut, dropDates(it.desc, findDates(t), note), it.urls, note) });
-        } else undated.push(card(it.title, undefined, it.desc, it.urls));
+          dated.push({ d: fut[0], html: card(it.title, fut, dropDates(it.desc, findDates(t), note), it.urls, note, proom) });
+        } else undated.push(card(it.title, undefined, it.desc, it.urls, undefined, proom));
       });
     }
     dated.sort(function (a, b) { return a.d.t - b.d.t; });

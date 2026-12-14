@@ -20,7 +20,7 @@
 - 惨業（https://booth.pm/ja/items/8635461 ）：KP翠さん／PL昏さん・斑。1月末ごろを目安に日程を決める。ボイセ8〜12時間（テキセはその2〜3倍）、新規推奨。探索者は2人の2Pカラー（ステータスをコピーして職業だけ変える案）。
 - フカシカ▲▲▲：昏さん・翠さん。KPレスの練習を兼ね、通過済みの翠さんがサポート。
 - 發さんのタイマン（KP蛍さん／https://booth.pm/ja/items/6538538 ）：思考実験やRPで探索者を深掘りするシナリオ。事前アンケートあり。日程未定。
-- カタシロ（KP蛍さん／PL斑）：12/15（火）・12/16（水）。開始時刻未定。
+- カタシロ（KP蛍さん／PL斑）：12/15（火）・12/16（水）。開始時刻未定。ココフォリア部屋：https://ccfolia.com/rooms/LLiUcn5FX
 - グググラ（https://nibibi-trpg.booth.pm/items/7937123 ）：2/5（金）22時〜・2/6（土）22時〜・2/12（金）22時〜。予備日：2月13日（土）。KP斑。4PL＋KPC。継続探索者限定（初対面・既知不問）。ロスト率：中（SAN値が50未満の探索者は、ロスト率が上昇する／調整するかも）。会いたい人に会う場面は他のPLにも見える形で進めるが、探索者は別室にいる扱いなので、他の探索者はその場面を知らない。事前アンケートは2月1日（日）まで。 https://usb-net.github.io/nt-trpg/survey.html
 - かがみの（第四境界のTRPG版、1人用）：斑が所持。遊びたい人には部屋を作るので声をかける。 https://www.kagamino-trpg.net/
 
@@ -98,6 +98,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | 黒の家、サウスウィック家の7つの席（斑、景）未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
 | 首吊りアパート（蛍KP／昏・景・斑） |  | https://ccfolia.com/rooms/zXU4VZ5R9 |
+| カタシロ（蛍KP／斑） |  | https://ccfolia.com/rooms/LLiUcn5FX |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
 ## ログ詳細

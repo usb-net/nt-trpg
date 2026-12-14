@@ -108,8 +108,9 @@ p:last-child { margin-bottom: 0; }
 ul { margin: 0; padding-left: 1.2em; }
 li { margin: 3px 0; }
 li::marker { color: var(--c, var(--accent)); }
-a { color: var(--accent); word-break: break-all; text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* リンクは下線で表す（記号は付けない）。ボタン・タブ・カードは下線なし */
+a { color: var(--accent); word-break: break-all; text-decoration: underline; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
 
 /* 表 */
 .tbl { border: 1px solid var(--line); border-radius: 0; overflow: hidden; }
@@ -158,7 +159,7 @@ ul.sub { margin: 2px 0 4px; }
 }
 .linkcard:hover { border-color: var(--accent); text-decoration: none; }
 .linkcard .t { display: block; color: var(--fg); font-weight: bold; font-size: 14px; }
-.linkcard .t::after { content: " ↗"; color: var(--accent); }
+.linkcard .t { text-decoration: underline; text-underline-offset: 3px; }
 .linkcard .u { display: block; color: var(--accent); font-size: 12px; word-break: break-all; margin-top: 2px; }
 
 .btn {
@@ -236,9 +237,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .wtbl td:first-child { font-weight: normal; color: #55555c; }
 .wtbl td:nth-child(2) { font-weight: bold; }
 .wtbl a.sheet { color: #4a2a9a; text-decoration: underline; text-decoration-color: #c9b3f0; text-underline-offset: 3px; }
-.wtbl a.sheet::after { content: " ↗"; color: #8f5ee0; font-weight: normal; font-size: 12px; }
 a.named { display: block; font-size: 14px; }
-a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
 .sublinks { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 10px; font-weight: normal; font-size: 13px; }
 .ltbl td:not(:first-child) { color: var(--muted); font-size: 13px; }
 .sitelist { list-style: none; margin: 0 0 10px; padding: 0; }
@@ -285,8 +284,8 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     <a href="logs.html">セッションログ</a>
     <a href="board.html">シナリオ候補</a>
     <a href="survey.html">アンケート</a>
-    <a href="https://usb-net.github.io/TRPG/" target="_blank" rel="noopener">TRPG案内 ↗</a>
-    <a href="https://usb-net.github.io/TRPG/CSdraft.html" target="_blank" rel="noopener">キャラシ下書き帳 ↗</a>
+    <a href="https://usb-net.github.io/TRPG/" target="_blank" rel="noopener">TRPG案内</a>
+    <a href="https://usb-net.github.io/TRPG/CSdraft.html" target="_blank" rel="noopener">キャラシ下書き帳</a>
   </nav>
   <main id="main"><p class="lead">読み込み中…</p></main>
   <footer>このページは README.md の内容を表示している。更新は README.md を編集する。</footer>
@@ -312,7 +311,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
   // [名前](URL) の書き方は、名前そのものをリンクにする
   var MDLINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
   function mdLink(text, url) {
-    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + " ↗</a>";
+    return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + "</a>";
   }
   function plainWithLinks(s) {
     var out = "", last = 0, m;
@@ -330,7 +329,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       var raw = u.replace(/&amp;/g, "&");
       if (raw === BOARD) return '<a class="btn" href="board.html">シナリオ候補を開く</a>';
       if (raw === SURVEY) return '<a class="btn" href="survey.html">アンケートに答える</a>';
-      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + esc(siteName(raw)) + " ↗</a>";
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + esc(siteName(raw)) + "</a>";
     });
   }
 
@@ -446,9 +445,9 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
     if (!urls.length) return "";
     return '<div class="tc-links">' + urls.map(function (u) {
       // 同じサイト内のアンケートは、サイト名ではなく「アンケート」と出して同じタブで開く
-      if (u === SURVEY) return '<a href="survey.html">アンケート →</a>';
+      if (u === SURVEY) return '<a href="survey.html">アンケート</a>';
       var host = u.replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, "");
-      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(host) + " ↗</a>";
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(host) + "</a>";
     }).join("") + "</div>";
   }
 
@@ -508,7 +507,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
       var room = "", rm = (kv["ココフォリア部屋"] || "").match(/^(https?:\/\/[^\s<|）)]+)\s*(.*)$/);
       if (rm) {
         var rnote = trimSep(rm[2].replace(/^[（(]|[）)]$/g, ""));
-        room = '<div class="tc-room"><a class="btn room" href="' + esc(rm[1]) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く ↗</a>' + (rnote ? '<span class="tc-room-note">' + esc(rnote) + "</span>" : "") + "</div>";
+        room = '<div class="tc-room"><a class="btn room" href="' + esc(rm[1]) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く</a>' + (rnote ? '<span class="tc-room-note">' + esc(rnote) + "</span>" : "") + "</div>";
       }
       ds.forEach(function (d) { BOOKED[d.t] = 1; });
       if (ds.length) dated.push({ d: use[0], html: card(it.title, use, desc, it.urls, "", room) });
@@ -538,7 +537,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
           // 「ココフォリア部屋：URL （注意書き）」の注意書きはボタンの横に添える
           var pn = it.desc.match(/ココフォリア部屋[：:]\s*[（(]([^）)]*)[）)]/);
           it.desc = it.desc.replace(/ココフォリア部屋[：:]\s*(?:[（(][^）)]*[）)])?\s*[。、]?/g, "");
-          proom = '<div class="tc-room"><a class="btn room" href="' + esc(proom) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く ↗</a>' + (pn && trimSep(pn[1]) ? '<span class="tc-room-note">' + esc(trimSep(pn[1])) + "</span>" : "") + "</div>";
+          proom = '<div class="tc-room"><a class="btn room" href="' + esc(proom) + '" target="_blank" rel="noopener noreferrer">ココフォリア部屋を開く</a>' + (pn && trimSep(pn[1]) ? '<span class="tc-room-note">' + esc(trimSep(pn[1])) + "</span>" : "") + "</div>";
         }
         var fut = findDates(t).filter(function (d) { return d.t >= TODAY; });
         if (fut.length) {
@@ -681,7 +680,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
               if (v.more) {
                 var ms = v.more.split(/\s*／\s*/).map(function (x) { return x.match(/^(.+?)[：:\s]+(https?:\/\/\S+)$/); });
                 cell += ms.every(Boolean) ? '<span class="sublinks">' + ms.map(function (m) {
-                  return '<a href="' + esc(m[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1].trim()) + " ↗</a>";
+                  return '<a href="' + esc(m[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1].trim()) + "</a>";
                 }).join("") + "</span>" : " " + inline(v.more);
               }
               return '<td data-k="' + esc(key) + '">' + cell + "</td>";
@@ -692,7 +691,7 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
             var segs = v.split(/\s*／\s*/), pairs = segs.map(function (x) { return x.match(/^(.+?)[：:\s]+(https?:\/\/\S+)$/); });
             if (segs.length > 1 && pairs.every(Boolean)) {
               return '<td data-k="' + esc(key) + '">' + pairs.map(function (m) {
-                return '<a class="named" href="' + esc(m[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1].trim()) + " ↗</a>";
+                return '<a class="named" href="' + esc(m[2]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1].trim()) + "</a>";
               }).join("") + "</td>";
             }
             if (key === "区分") return '<td data-k="' + esc(key) + '"><span class="pill">' + esc(v) + "</span></td>";
@@ -720,10 +719,10 @@ a.ttl::after { content: " ↗"; font-weight: normal; font-size: 12px; }
         (m ? '<span class="mark">' + esc(m[1]) + "</span> " + esc(m[2]) : esc(title)) + "</h1>";
     }
     if (lead.length) h += '<div class="lead">' + lead.join("") + "</div>";
-    h += '<a class="btn headbtn" href="' + KOZA + '" target="_blank" rel="noopener noreferrer">蛍さんの初心者講座 ↗</a>';
+    h += '<a class="btn headbtn" href="' + KOZA + '" target="_blank" rel="noopener noreferrer">蛍さんの初心者講座</a>';
     // 調整さん：READMEの共通リンクの表にあるURLを使う（READMEを更新すればボタンも変わる）
     var chosei = md.match(/^\|\s*調整さん\s*\|\s*(https?:\/\/[^\s|]+)/m);
-    if (chosei) h += '<a class="btn headbtn chosei" href="' + esc(chosei[1]) + '" target="_blank" rel="noopener noreferrer">調整さん ↗</a>';
+    if (chosei) h += '<a class="btn headbtn chosei" href="' + esc(chosei[1]) + '" target="_blank" rel="noopener noreferrer">調整さん</a>';
     h += "</header>";
 
     // 次回卓と今後の予定（箇条書きだけのとき）はまとめて予定カードにする

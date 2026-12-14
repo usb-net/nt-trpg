@@ -80,10 +80,10 @@ https://usb-net.github.io/nt-trpg/board.html
 | 昏 | 久世 昏（くぜ こん） | 継続 | リボルバーで作成 | https://iachara.com/view/15652832 |
 | 景 | 長尾 景虎（ながお かげとら） | 継続 | リボルバーで作成 | https://iachara.com/view/15651652 |
 | 斑 | 浅城 斑（あさぎ まだら） | 継続 |  | https://iachara.com/view/15647606 |
-| 斑 | 五十嵐 雄台（いがらし ゆうだい） | 孤独の密室で作成 |  | https://iachara.com/view/15733531 |
-| 發 | 相原 悠仁（あいはら ゆうじん） | 孤独の密室で作成 |  | https://iachara.com/view/15732283 |
+| 斑 | 五十嵐 雄台（いがらし ゆうだい） | 孤独の密室で作成 | ロスト | https://iachara.com/view/15733531 |
+| 發 | 相原 悠仁（あいはら ゆうじん） | 孤独の密室で作成 | ロスト | https://iachara.com/view/15732283 |
 | 景 | 高 天佁（コウ・テンイ） | 孤独の密室で作成 |  | https://iachara.com/view/15774111 |
-| 昏 | リュカ・モロー（Lucas Moreau） | 孤独の密室で作成 |  | https://iachara.com/view/15754022 |
+| 昏 | リュカ・モロー（Lucas Moreau） | 孤独の密室で作成 | ロスト | https://iachara.com/view/15754022 |
 | 斑 | 一色 久一（いっしき ひさかず） | 継続 |  | https://iachara.com/view/15713464 |
 | 景 | 巌谷 迅（いわや じん） | 首吊りアパートで作成 |  | https://iachara.com/view/15933335 |
 

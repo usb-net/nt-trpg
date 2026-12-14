@@ -237,6 +237,10 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
 .wtbl td:first-child { font-weight: normal; color: #55555c; }
 .wtbl td:nth-child(2) { font-weight: bold; }
 .wtbl a.sheet { color: #4a2a9a; text-decoration: underline; text-decoration-color: #c9b3f0; text-underline-offset: 3px; }
+/* ロストした探索者：灰色の文字＋薄い灰色の背景 */
+.wtbl tbody tr.lost td, .wtbl tbody tr.lost:hover td { background: #efeff1; color: #74747c; }
+.wtbl tr.lost a.sheet { color: #6c6c74; text-decoration-color: #c4c4cb; }
+.wtbl tr.lost .pill { border-color: #b4b4bb; color: #74747c; }
 a.named { display: block; font-size: 14px; }
 .sublinks { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 10px; font-weight: normal; font-size: 13px; }
 .ltbl td:not(:first-child) { color: var(--muted); font-size: 13px; }
@@ -265,6 +269,8 @@ a.named { display: block; font-size: 14px; }
   .wtbl .tbl { background: transparent; }
   .wtbl tbody tr { background: #fff; border-color: #d9d3ea; }
   .wtbl tbody tr:hover td { background: transparent; }
+  .wtbl tbody tr.lost { background: #efeff1; border-color: #dcdce1; }
+  .wtbl tbody tr.lost td, .wtbl tbody tr.lost:hover td { background: transparent; }
   .wtbl td:not(:first-child)[data-k]::before { color: #77737f; }
   /* 探索者名を1行目に、PLと区分を2行目に横並びにして縦幅を減らす */
   .wtbl tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding: 8px 12px; }
@@ -673,7 +679,9 @@ a.named { display: block; font-size: 14px; }
         }
         var html = '<div class="tbl"><table><thead><tr>' + head.map(function (h) { return "<th>" + inline(h) + "</th>"; }).join("") + "</tr></thead><tbody>";
         rows.forEach(function (r, ri) {
-          html += "<tr>" + r.map(function (v, k) {
+          // 探索者の表：備考などに「ロスト」とだけ書いた行は灰色で出す
+          var lost = nameCol >= 0 && r.some(function (v) { return v === "ロスト"; });
+          html += (lost ? '<tr class="lost">' : "<tr>") + r.map(function (v, k) {
             var key = head[k] || "";
             if (v && typeof v === "object") {
               var cell = v.href ? '<a class="ttl" href="' + esc(v.href) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + "</a>" : esc(v.t);

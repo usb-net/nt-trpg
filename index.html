@@ -504,7 +504,8 @@ a.named { display: block; font-size: 14px; }
       var rest = when;
       ds.forEach(function (d) { rest = rest.split(d.raw).join(""); });
       rest = trimSep(rest.replace(/^[\s、・]*[（(]|[）)][\s。]*$/g, ""));
-      ["状況", "探索者"].forEach(function (k) { if (kv[k]) desc += k + "：" + kv[k] + (/[。]$/.test(kv[k]) ? "" : "。"); });
+      // 状況・探索者・ロスト率はカードの説明文に入れる
+      ["状況", "探索者", "ロスト率"].forEach(function (k) { if (kv[k]) desc += k + "：" + kv[k] + (/[。]$/.test(kv[k]) ? "" : "。"); });
       if (rest) desc += (/[。]$/.test(rest) ? rest : rest + "。");
       var future = ds.filter(function (d) { return d.t >= TODAY; });
       // 日付が複数あってもカードは1枚にまとめ、一番近い日で残り日数を出す
@@ -519,7 +520,7 @@ a.named { display: block; font-size: 14px; }
       if (ds.length) dated.push({ d: use[0], html: card(it.title, use, desc, it.urls, "", room) });
       else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
       order.forEach(function (k) {
-        if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者") return;
+        if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者" || k === "ロスト率") return;
         if (k === "ココフォリア部屋" && room) return;
         // 「その次」や完走・終了の報告はカードの下に出さない
         if (k === "その次" || /完走|終了/.test(kv[k])) return;

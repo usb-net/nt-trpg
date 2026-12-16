@@ -98,7 +98,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | 黒の家、サウスウィック家の7つの席(斑、景)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
 | 首吊りアパート(蛍KP／昏・景・斑) |  | https://ccfolia.com/rooms/zXU4VZ5R9 |
-| カタシロ(蛍KP／斑／終了) |  | https://ccfolia.com/rooms/LLiUcn5FX |
+| カタシロ(蛍KP／斑／終了)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/katashiro.html | https://ccfolia.com/rooms/LLiUcn5FX |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
 ## ログ詳細

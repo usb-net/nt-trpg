@@ -584,8 +584,8 @@ a.named { display: block; font-size: 14px; }
         });
         var all = list.filter(function (x) { return x.ok === p; });
         var near = list.filter(function (x) { return x.ok + x.maybe === p && x.ok < p; });
-        // △含め全員は来月末までを全部出し、その先は日数だけにする（12月なら1月末まで）
-        var td = new Date(TODAY), UNTIL = Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + 2, 1);
+        // △含め全員は2月末までを全部出し、その先は日数だけにする（年は今日から見て次の2月）
+        var td = new Date(TODAY), fy = td.getUTCFullYear() + (td.getUTCMonth() >= 2 ? 1 : 0), UNTIL = Date.UTC(fy, 2, 1);
         var nearShown = near.filter(function (x) { return x.d.t < UNTIL; }), nearLater = near.length - nearShown.length;
         var fmt = function (x) { return x.d.mo + "/" + x.d.d + "（" + x.d.wd + "）"; };
         var h = '<div class="chosei"><b>調整さんの候補日</b><span class="ch-muted">回答' + p + "人。次回卓・予定に入っている日は除く</span>";

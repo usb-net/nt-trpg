@@ -4,12 +4,6 @@
 
 ## 次回卓
 
-- シナリオ：首吊りアパート(KP：蛍／PL：昏・景・斑／観戦：發)
-- 日程：12/14(月)24時〜、12/19(土)21時〜(テキセ6時間前後)
-- 状況：1回目(12/14)は終了、2時半ごろセーブ。
-- 探索者：景さん：[巌谷 迅](https://iachara.com/view/15933335)(新規)、斑：[一色久一](https://iachara.com/view/15713464)、昏さん：[久世 昏](https://iachara.com/view/15652832)。
-- ロスト率：小(暴れなければほぼない)。SANチェックは多め(蛍さんより)。
-- ココフォリア部屋：https://ccfolia.com/rooms/zXU4VZ5R9 (音が鳴ります)
 - 調整さん：https://chouseisan.com/s?h=d0e2231eab284a6191a8f98472898653 (2027/2/28まで、各日21時〜)
 - 不在：景さん 3/1〜3/7(確定申告前の一週間ほど。暫定)
 - その次：空いている日とプレイ時間から絞る。候補は「シナリオ候補」ページへ。
@@ -97,7 +91,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | フカシカ▲▲▲(KPレス／斑・業・蛍)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/fukashika_replay.html | https://ccfolia.com/rooms/44Dm2WM3- |
 | 黒の家、サウスウィック家の7つの席(斑、景)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
-| 首吊りアパート(蛍KP／昏・景・斑) |  | https://ccfolia.com/rooms/zXU4VZ5R9 |
+| 首吊りアパート(完走・ログ準備中／蛍KP／昏・景・斑) |  | https://ccfolia.com/rooms/zXU4VZ5R9 |
 | カタシロ(蛍KP／斑／終了)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/katashiro.html | https://ccfolia.com/rooms/LLiUcn5FX |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
@@ -130,7 +124,8 @@ https://usb-net.github.io/nt-trpg/board.html
 ### 首吊りアパート
 
 - KP：蛍／PL：昏・景・斑／観戦：發
-- 日程：12/14(月)24時〜(1回目)、12/19(土)21時〜(2回目予定)。
+- 日程：12/14(月)24時〜、12/19(土)21時〜の2回で完走(12/20(日)未明終了)。
+- 状況：全員生還。セッションログは受領待ち・準備中。
 - ココフォリア部屋：https://ccfolia.com/rooms/zXU4VZ5R9
 
 | PL | 探索者名 | 区分 | 備考 | キャラシ |

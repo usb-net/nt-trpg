@@ -91,7 +91,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | フカシカ▲▲▲(KPレス／斑・業・蛍)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/fukashika_replay.html | https://ccfolia.com/rooms/44Dm2WM3- |
 | 黒の家、サウスウィック家の7つの席(斑、景)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
-| 首吊りアパート(完走・ログ準備中／蛍KP／昏・景・斑) |  | https://ccfolia.com/rooms/zXU4VZ5R9 |
+| 首吊りアパート(完走・全タブ／秘匿含む)未通過ネタバレ注意 | https://usb-net.github.io/nt-trpg/logs/kubitsuri_all.html | https://ccfolia.com/rooms/zXU4VZ5R9 |
 | カタシロ(蛍KP／斑／終了)未通過ネタバレ注意 | https://usb-net.github.io/TRPG/katashiro.html | https://ccfolia.com/rooms/LLiUcn5FX |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
@@ -125,7 +125,7 @@ https://usb-net.github.io/nt-trpg/board.html
 
 - KP：蛍／PL：昏・景・斑／観戦：發
 - 日程：12/14(月)24時〜、12/19(土)21時〜の2回で完走(12/20(日)未明終了)。
-- 状況：全員生還。セッションログは受領待ち・準備中。
+- 状況：全員生還。セッションログは公開済み(「ログを読む」は全タブ・秘匿含む。未通過者はネタバレ注意)。
 - ココフォリア部屋：https://ccfolia.com/rooms/zXU4VZ5R9
 
 | PL | 探索者名 | 区分 | 備考 | キャラシ |

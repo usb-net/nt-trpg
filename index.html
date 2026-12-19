@@ -496,7 +496,8 @@ a.named { display: block; font-size: 14px; }
         var m = t.match(/^([^：:]+)[：:]\s*(.*)$/);
         if (m) { var k = m[1].trim(); kv[k] = m[2].trim(); order.push(k); kids[k] = next.kids[idx] || []; }
       });
-      if (!kv["シナリオ"]) return null;
+      // 次回卓が空欄でも、今後の予定と日程調整の案内は表示する
+      if (kv["シナリオ"]) {
       var it = splitItem(kv["シナリオ"] + "：");
       var desc = it.desc;
       var when = kv["日程"] || "";
@@ -519,6 +520,7 @@ a.named { display: block; font-size: 14px; }
       ds.forEach(function (d) { BOOKED[d.t] = 1; });
       if (ds.length) dated.push({ d: use[0], html: card(it.title, use, desc, it.urls, "", room) });
       else undated.push(card(it.title, undefined, (when ? "日程：" + when + "。" : "") + desc, it.urls));
+      }
       order.forEach(function (k) {
         if (k === "シナリオ" || k === "日程" || k === "状況" || k === "探索者" || k === "ロスト率") return;
         if (k === "ココフォリア部屋" && room) return;

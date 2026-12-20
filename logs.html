@@ -227,7 +227,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
   <header>
     <div class="kicker">SESSION LOGS</div>
     <h1><span class="mark">セッション</span>ログ</h1>
-    <p class="lead">これまでの卓のリプレイ・ログと、ココフォリア部屋の一覧。未通過のシナリオはネタバレに注意。</p>
+    <p class="lead">これまでの卓のリプレイ・ログと、ココフォリア部屋の一覧。</p>
   </header>
   <main id="main"><p class="lead">読み込み中…</p></main>
   <footer>この一覧は README.md の「セッションログ・ココフォリア部屋」の表を表示している。追加・修正は README.md の表を編集する。</footer>
@@ -312,9 +312,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     h += '<div class="loglist">' + rows.map(function (r, k) {
       var name = r[0] || "", log = url(r[1] || ""), room = url(r[2] || ""), raw = url(r[3] || "");
       var tags = [];
-      if (/ネタバレ/.test(name)) tags.push('<span class="tag spoil">ネタバレ注意</span>');
-      if (!log && room && !/完走|終了|済/.test(name)) tags.push('<span class="tag live">進行中</span>');
-      if (/完走|終了|済/.test(name)) tags.push('<span class="tag">終了</span>');
+      if (!log && room) tags.push('<span class="tag live">進行中</span>');
       if (/KPレス/.test(name)) tags.push('<span class="tag">KPレス</span>');
       var acts = "";
       if (log) acts += '<a class="main" href="' + esc(log) + '" target="_blank" rel="noopener noreferrer">ログを読む</a>';

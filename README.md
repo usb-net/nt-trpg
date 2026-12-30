@@ -96,7 +96,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
 | 首吊りアパート(全タブ／秘匿含む) | https://usb-net.github.io/nt-trpg/logs/kubitsuri_all.html | https://ccfolia.com/rooms/zXU4VZ5R9 |
 | カタシロ(蛍KP／斑) | https://usb-net.github.io/TRPG/katashiro.html | https://ccfolia.com/rooms/LLiUcn5FX |
-| ホームシック(蛍KP／發) | BANDに投稿済み | https://ccfolia.com/rooms/3ipsYEbwB |
+| ホームシック(蛍KP／發) | https://usb-net.github.io/nt-trpg/logs/homesick_all.html | https://ccfolia.com/rooms/3ipsYEbwB |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
 ## ログ詳細
@@ -154,7 +154,7 @@ https://usb-net.github.io/nt-trpg/board.html
 - KP：蛍／PL：發(タイマン)
 - 探索者：水野 梓(みずの あずさ) https://iachara.com/view/15461102
 - 日程：12/28(月)、12/29(火)の2回で完走(12/30(水)未明終了)。
-- ログ：蛍さんがBANDに投稿済み(12/30)。
+- ログ：「ログを読む」は全編(雑談は「雑談を表示」で切り替え)。真相・結末を含むため、未通過者はネタバレ注意。
 - シナリオURL：https://booth.pm/ja/items/6538538
 
 ## KP向け：フリーBGMの探し方

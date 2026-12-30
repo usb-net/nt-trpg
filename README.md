@@ -13,8 +13,7 @@
 
 - マダミス「皆既月喰」(GM昏さん)：部屋作成済み、テキセ向けに改変中。翠さんの予定に合わせて年明け。議論は制限時間制(ボイセ想定の3時間より少し長め)。テキセでは会話をBANDの個別トークで行う案(暫定)。
 - 惨業(https://booth.pm/ja/items/8635461 )：KP翠さん／PL昏さん・斑。1月末ごろを目安に日程を決める。ボイセ8〜12時間(テキセはその2〜3倍)、新規推奨。探索者は2人の2Pカラー(ステータスをコピーして職業だけ変える案)。
-- フカシカ▲▲▲：昏さん・翠さん。KPレスの練習を兼ね、通過済みの翠さんがサポート。 https://booth.pm/ja/items/3694163
-- ホームシック(KP蛍さん／PL發さん)：12/28(月)・12/29(火)。開始時刻未定。タイマン。思考実験やRPで探索者を深掘りするシナリオ。事前アンケートあり。 https://booth.pm/ja/items/6538538
+- 初恋性：昏さん・翠さん(KPC)。タイマン。1月の予定で、日程は未定。昏さんは継続探索者で参加。
 - グググラ(https://nibibi-trpg.booth.pm/items/7937123 )：2/5(金)22時〜・2/6(土)22時〜・2/12(金)22時〜。予備日：2月13日(土)。KP斑。4PL＋KPC。継続探索者限定(初対面・既知不問)。ロスト率：中(SAN値が50未満の探索者は、ロスト率が上昇する／調整するかも)。会いたい人に会う場面は他のPLにも見える形で進めるが、探索者は別室にいる扱いなので、他の探索者はその場面を知らない。事前アンケートは2月1日(日)まで。 https://usb-net.github.io/nt-trpg/survey.html
 - かがみの：第四境界のTRPG版、1人用。斑が所持しています。遊びたい人には部屋を作るので声をかけてください。 https://www.kagamino-trpg.net/
 
@@ -62,6 +61,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | 調整さん | https://chouseisan.com/s?h=d0e2231eab284a6191a8f98472898653 | 必要に応じて更新 |
 | シナリオ候補ページのデータ(スプレッドシート) | https://docs.google.com/spreadsheets/d/1qSWRHcKpm6VYFq0jiE2OBQEZxGbqHRYiysD2u5UaihM/edit | 投稿の修正・削除用。1行目とタブ名は変えない |
 | ココフォリアの使い方 | 駒の作り方 https://docs.ccfolia.com/pl-tutorial/character-edit ／ 立ち絵の設定の仕方 https://docs.ccfolia.com/pl-tutorial/character-edit/character-icon | |
+| クトゥルフ神話TRPG 公式アプリ | https://product.kadokawa.co.jp/cthulhu/app/ | ルールブックを読める・検索できる。職業を選ぶと必要な技能が出るキャラシ作成機能もある |
 | 蛍さんの初心者講座(Notion) | https://sumptuous-sedum-4d5.notion.site/417f7bfe5a6e80d888f7d53d441c4379 | 用語・キャラシの作り方・ココフォリアの駒の置き方・RPとごねのコツ |
 
 ## これまでの探索者
@@ -74,9 +74,11 @@ https://usb-net.github.io/nt-trpg/board.html
 | 斑 | 一色 久一(いっしき ひさかず) | 継続 |  | https://iachara.com/view/15713464 |
 | 景 | 巌谷 迅(いわや じん) | 首吊りアパートで作成 |  | https://iachara.com/view/15933335 |
 | 昏 | 久世 昏(くぜ こん) | 継続 | リボルバーで作成 | https://iachara.com/view/15652832 |
+| 翠 | 窪口 翠 | フカシカ▲▲▲で作成 |  | https://iachara.com/view/15946879 |
 | 景 | 高 天佁(コウ・テンイ) | 孤独の密室で作成 |  | https://iachara.com/view/15774111 |
 | 景 | 長尾 景虎(ながお かげとら) | 継続 | リボルバーで作成 | https://iachara.com/view/15651652 |
 | 蛍 | 蛍川 圭志(ほたるがわ けいし) | 継続 | リボルバー以前からの探索者 | https://iachara.com/view/15235040 |
+| 發 | 水野 梓 | ホームシックで使用 |  |  |
 | 發 | 李皇發(リ・ウォンファ) | 継続 | リボルバー以前からの探索者 | https://iachara.com/view/15639895 |
 | 昏 | リュカ・モロー(Lucas Moreau) | 孤独の密室で作成 | ロスト | https://iachara.com/view/15754022 |
 
@@ -89,10 +91,12 @@ https://usb-net.github.io/nt-trpg/board.html
 | 孤独の密室(全タブ／秘匿含む) | https://usb-net.github.io/nt-trpg/logs/kodoku_all.html | https://ccfolia.com/rooms/4l2KQLyFD | https://usb-net.github.io/nt-trpg/logs/kodoku_all_raw.html |
 | 貴方が悪魔ではない事の証明(蛍KP・昏タイマン) | https://usb-net.github.io/nt-trpg/logs/akuma_all.html | https://ccfolia.com/rooms/zIko70AEN |
 | フカシカ▲▲▲(KPレス／斑・業・蛍) | https://usb-net.github.io/TRPG/fukashika_replay.html | https://ccfolia.com/rooms/44Dm2WM3- |
+| フカシカ▲▲▲(KPレス／昏・翠) | なし | https://ccfolia.com/rooms/LmYEquH2r |
 | 黒の家、サウスウィック家の7つの席(斑、景) | https://usb-net.github.io/TRPG/kuroseki.html | https://ccfolia.com/rooms/laEGPu1l3 |
 | KPCの授業を受けないと出られない部屋 | https://usb-net.github.io/TRPG/kpc-class.html | https://ccfolia.com/rooms/9LIy-6zSH |
 | 首吊りアパート(全タブ／秘匿含む) | https://usb-net.github.io/nt-trpg/logs/kubitsuri_all.html | https://ccfolia.com/rooms/zXU4VZ5R9 |
 | カタシロ(蛍KP／斑) | https://usb-net.github.io/TRPG/katashiro.html | https://ccfolia.com/rooms/LLiUcn5FX |
+| ホームシック(蛍KP／發) | BANDに投稿済み | https://ccfolia.com/rooms/3ipsYEbwB |
 | リボルバー | https://usb-net.github.io/TRPG/revolver.html | https://ccfolia.com/rooms/8KC5dIVZK |
 
 ## ログ詳細
@@ -133,6 +137,24 @@ https://usb-net.github.io/nt-trpg/board.html
 | 昏 | 久世 昏(くぜ こん) | 継続 | 美術品鑑定士 | https://iachara.com/view/15652832 |
 | 景 | 巌谷 迅(いわや じん) | 新規 | 消防職員・山岳救助隊員 | https://iachara.com/view/15933335 |
 | 斑 | 一色 久一(いっしき ひさかず) | 継続 | ミュージシャン | https://iachara.com/view/15713464 |
+
+### フカシカ▲▲▲(KPレス／昏・翠)
+
+- 12/26(土)未明に終了。翠さんは通過済みのサポート役。
+- 公開ログはないので、内容はココフォリア部屋で確認する(未通過者はネタバレ注意)。
+- シナリオURL：https://booth.pm/ja/items/3694163
+
+| PL | 探索者名 | 区分 | 備考 | キャラシ |
+| --- | --- | --- | --- | --- |
+| 昏 | 久世 昏(くぜ こん) | 継続 |  | https://iachara.com/view/15652832 |
+| 翠 | 窪口 翠 | 新規 |  | https://iachara.com/view/15946879 |
+
+### ホームシック
+
+- KP：蛍／PL：發(タイマン)／探索者：水野 梓
+- 日程：12/28(月)、12/29(火)の2回で完走(12/30(水)未明終了)。
+- ログ：蛍さんがBANDに投稿済み(12/30)。
+- シナリオURL：https://booth.pm/ja/items/6538538
 
 ## KP向け：フリーBGMの探し方
 

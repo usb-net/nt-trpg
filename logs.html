@@ -312,7 +312,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 8px; text-align: cent
     h += '<div class="loglist">' + rows.map(function (r, k) {
       var name = r[0] || "", log = url(r[1] || ""), room = url(r[2] || ""), raw = url(r[3] || "");
       var tags = [];
-      if (!log && room) tags.push('<span class="tag live">進行中</span>');
+      if (!log && room && !r[1]) tags.push('<span class="tag live">進行中</span>');
       if (/KPレス/.test(name)) tags.push('<span class="tag">KPレス</span>');
       var acts = "";
       if (log) acts += '<a class="main" href="' + esc(log) + '" target="_blank" rel="noopener noreferrer">ログを読む</a>';

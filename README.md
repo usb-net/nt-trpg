@@ -78,7 +78,7 @@ https://usb-net.github.io/nt-trpg/board.html
 | 景 | 高 天佁(コウ・テンイ) | 孤独の密室で作成 |  | https://iachara.com/view/15774111 |
 | 景 | 長尾 景虎(ながお かげとら) | 継続 | リボルバーで作成 | https://iachara.com/view/15651652 |
 | 蛍 | 蛍川 圭志(ほたるがわ けいし) | 継続 | リボルバー以前からの探索者 | https://iachara.com/view/15235040 |
-| 發 | 水野 梓 | ホームシックで使用 |  |  |
+| 發 | 水野 梓(みずの あずさ) | ホームシックで使用 |  | https://iachara.com/view/15461102 |
 | 發 | 李皇發(リ・ウォンファ) | 継続 | リボルバー以前からの探索者 | https://iachara.com/view/15639895 |
 | 昏 | リュカ・モロー(Lucas Moreau) | 孤独の密室で作成 | ロスト | https://iachara.com/view/15754022 |
 
@@ -151,7 +151,8 @@ https://usb-net.github.io/nt-trpg/board.html
 
 ### ホームシック
 
-- KP：蛍／PL：發(タイマン)／探索者：水野 梓
+- KP：蛍／PL：發(タイマン)
+- 探索者：水野 梓(みずの あずさ) https://iachara.com/view/15461102
 - 日程：12/28(月)、12/29(火)の2回で完走(12/30(水)未明終了)。
 - ログ：蛍さんがBANDに投稿済み(12/30)。
 - シナリオURL：https://booth.pm/ja/items/6538538

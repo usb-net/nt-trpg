@@ -146,10 +146,55 @@ button:not(.opt):not(.cell){font-size:17px}button.sub:not(.opt){font-size:15px}
 .topic{font-size:22px;line-height:1.55}
 #scene{font-size:16px;line-height:1.75}
 #move{font-size:15px}.side{font-size:16px}#parade .chr b{font-size:16px}
+/* ===== 使いやすさ：迷わず押せることを優先 ===== */
+html{scroll-padding:92px 0 104px}
+#stage{isolation:isolate}
+/* 遊んでいる間はヘッダーを低くして、番・盤面・ボタンを1画面に収める */
+.playing header{height:120px;padding-top:12px;background-position:center -50px}
+.playing h1{font-size:30px}.playing header p{margin-top:42px;font-size:13px}
+.playing main{padding-top:0;gap:12px}
+body.playing{padding-bottom:112px}
+/* 1 いまの番と手順：上に貼り付けて常に見せる */
+.playing .guide{position:sticky;top:0;z-index:20;margin:0 -12px;padding:8px 12px 9px;background:var(--bg);border-bottom:2px solid var(--line)}
+#status{font:400 20px/1.4 Dot,var(--sans);color:var(--ink);margin-bottom:6px;overflow-wrap:anywhere}
+#status::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;background:var(--cyan)}
+.playing .guide li{display:flex;align-items:center;gap:5px;padding:3px 5px;border-radius:5px;font-size:min(12px,3.1vw);color:#a99be0}
+.playing .guide ol{gap:4px}
+.playing .guide li b{flex:none;margin:0;width:20px;height:20px;font-size:12px}
+.playing .guide li::after{display:none}
+.playing .guide li.now{background:var(--cyan);color:var(--dark)}
+.playing .guide li.now b{background:var(--dark);color:var(--cyan)}
+.playing .guide li.done{color:var(--cyan)}
+.playing .guide li.done b{background:none;box-shadow:inset 0 0 0 2px var(--cyan);color:var(--cyan)}
+/* 2 マスの名前：文字の後ろに半透明の帯 */
+.cell span{background:#060145d9;padding:1px 5px;border-radius:3px;text-shadow:none}
+.cell.here span{background:var(--pink)}
+#board .chr:not(.turn) b{background:#060145d9;text-shadow:none}
+/* 3 操作バー：振る・コピーを下に固定。次に押すほうだけをピンクにする */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line)}
+#bar button{flex:1 1 0;min-width:0;max-width:420px;min-height:58px;padding:6px 8px;font-size:15px;line-height:1.35;overflow-wrap:anywhere;background:var(--win);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+#bar button.go{flex-grow:1.55;font-size:17px;background:var(--pink);color:var(--dark);border-color:var(--pink);box-shadow:inset 0 -4px var(--pink-d)}
+#bar button.ok{border:2px solid var(--cyan);color:var(--cyan)}
+#bar button.ok::before{content:"✓ ";font-family:var(--sans)}
+#bar button:disabled{opacity:1;color:#8f82cc;background:none;border-style:dashed;cursor:not-allowed;filter:none;transform:none}
+#bar button.go:disabled{color:var(--dark);background:#a765b4;border-color:#a765b4;border-style:solid;box-shadow:none}
+/* 4 理由の候補：左の丸で「選べる」、塗りとチェックで「選んだ」を示す */
+.opt{position:relative;padding:12px 12px 12px 46px;border-width:2px}
+.opt::before,.opt[aria-pressed=true]::before{content:"";position:absolute;left:13px;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid #8f82cc;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--sans)}
+.opt[aria-pressed=true]{background:var(--cyan);color:var(--dark);border-color:var(--cyan);box-shadow:none;font-weight:700}
+.opt[aria-pressed=true]::before{content:"✓";background:var(--dark);border-color:var(--dark);color:var(--cyan)}
+#opts:has([aria-pressed=true]) .opt[aria-pressed=false]{color:var(--sub);border-color:#33278f}
+/* 5 コピーの結果を、押したボタンのすぐ上に一瞬出す */
+#toast{position:fixed;left:50%;bottom:98px;z-index:40;width:max-content;max-width:calc(100vw - 24px);transform:translate(-50%,10px);padding:12px 18px;border-radius:6px;background:var(--cyan);color:var(--dark);font:700 15px/1.5 var(--sans);box-shadow:0 0 0 3px var(--dark);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:389px){.playing .guide li{flex-direction:column;gap:2px;font-size:min(12px,3.3vw)}.playing .guide li b{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(min-width:620px){.playing .guide li{font-size:14px}.playing header{padding-top:10px}}
+@media(min-width:1000px){.playing .guide{margin:0;padding:10px 0;display:flex;align-items:center;gap:28px}#status{margin:0;flex:1;font-size:22px}.playing .guide ol{flex:none;gap:10px}}
 </style></head><body>
 <header><h1>一理あるすごろく</h1><br><p>賛成か反対かは、サイコロが決めます。</p></header>
 <main id="main">
-<section class="guide" aria-label="使い方"><ol id="steps"><li><b>1</b>サイコロを振る</li><li><b>2</b>お題に一言</li><li><b>3</b>コピーしてBANDに貼る</li></ol></section>
+<section class="guide" aria-label="使い方"><p id="status" aria-live="polite" hidden></p><ol id="steps"><li><b>1</b>サイコロを振る</li><li><b>2</b>お題に一言</li><li><b>3</b>コピーしてBANDに貼る</li></ol></section>
 
 <section id="setup" class="panel stack" hidden>
 <h2>この順番で振ります</h2>
@@ -162,7 +207,7 @@ button:not(.opt):not(.cell){font-size:17px}button.sub:not(.opt){font-size:15px}
 
 <div id="stage" hidden><div id="bigdie" hidden></div><section id="boardBox" hidden><div id="board"></div><p id="peek" class="note">マスを押すと、お題の全文が出ます。</p><ul id="now" class="panel"></ul></section></div>
 
-<section id="turn" class="panel stack" hidden><div class="row"><div id="faceTurn" class="face" aria-hidden="true"></div><h2 id="who"></h2></div><button id="roll">サイコロを振る</button><details id="stuck"><summary id="stuckTitle"></summary><p id="stuckText"></p><button id="skip" class="sub"></button></details></section>
+<section id="turn" class="panel stack" hidden><div class="row"><div id="faceTurn" class="face" aria-hidden="true"></div><h2 id="who"></h2></div><details id="stuck"><summary id="stuckTitle"></summary><p id="stuckText"></p><button id="skip" class="sub"></button></details></section>
 
 <section id="last" class="panel stack" hidden>
 <p id="prev" class="note">前の人の結果</p>
@@ -170,12 +215,14 @@ button:not(.opt):not(.cell){font-size:17px}button.sub:not(.opt){font-size:15px}
 <p id="scene" hidden></p><p id="topic" class="topic"></p><p id="hint" class="note"></p>
 <div id="reasons"><h3>理由を選ぶ</h3><p id="optNote" class="note" role="status"></p><div id="opts"></div><button id="more" type="button" class="sub">別の候補を出す</button></div>
 <div id="answerBox"><label for="answer" id="answerLabel">一言</label><textarea id="answer" rows="2" maxlength="300"></textarea></div>
-<div id="shareBox" class="stack"><button id="copy">BANDに貼る文をコピー</button><p id="copied" class="note" role="status"></p><textarea id="out" rows="7" readonly hidden aria-label="BANDに貼る文"></textarea></div></section>
+<div id="shareBox" class="stack"><p id="copied" class="note" role="status"></p><textarea id="out" rows="7" readonly hidden aria-label="BANDに貼る文"></textarea></div></section>
 
-<section id="skipped" class="panel stack" hidden><h2 id="skipTitle"></h2><p class="note">順番が変わったことをBANDに知らせてください。</p><button id="copySkip">BANDに貼る文をコピー</button><p id="copiedSkip" class="note" role="status"></p><textarea id="outSkip" rows="4" readonly hidden aria-label="BANDに貼る文"></textarea><button id="undo" class="sub">飛ばすのをやめて元に戻す</button></section>
+<section id="skipped" class="panel stack" hidden><h2 id="skipTitle"></h2><p class="note">順番が変わったことをBANDに知らせてください。</p><p id="copiedSkip" class="note" role="status"></p><textarea id="outSkip" rows="4" readonly hidden aria-label="BANDに貼る文"></textarea><button id="undo" class="sub">飛ばすのをやめて元に戻す</button></section>
 
 <p id="rules">奇数は賛成、偶数は反対の立場で。本心でなくて構いません。返しは1回まで、最後は「一理ある」で締めます。答えにくいお題は空欄でパスできます。</p>
 </main>
+<div id="toast" aria-hidden="true"></div>
+<div id="bar" hidden><button id="roll">サイコロを振る</button><button id="copy">BANDに貼る文をコピー</button><button id="copySkip" hidden>BANDに貼る文をコピー</button></div>
 <script>
 const G=15;
 const S=[["スタート", "スタート"], ["抱負の宣言", "新年の抱負は、他人に宣言したほうが達成できる"], ["努力と才能", "努力できることも、才能のうちである"], ["思考実験", "思考実験。止まると9種類から1つ出る"], ["嘘と信頼", "嘘をつかない人より、嘘が上手い人のほうが信頼できる"], ["みかん +1", "みかんで一息。1マス進む"], ["動機と結果", "結果が同じなら、動機は問わなくてよい"], ["知らぬが仏", "知らないほうが幸せなことは、知らせるべきではない"], ["水平思考", "水平思考の時間。斑が1問出題し、全員で解く"], ["思考実験", "思考実験。止まると9種類から1つ出る"], ["運と実力", "運も実力のうちである"], ["全員賛成", "全員が賛成した案は、疑ったほうがよい"], ["記憶と自分", "記憶をすべて失った人は、もう別人である"], ["思考実験", "思考実験。止まると9種類から1つ出る"], ["AIの謝罪文", "AIが書いた謝罪文にも、誠意はある"], ["ゴール", "ゴール。今年の抱負を一言"]];
@@ -242,15 +289,23 @@ function board(){const b=$('board');b.replaceChildren();$('stage').hidden=false;
 addEventListener('resize',()=>{if(!busy)place();});document.fonts?.ready.then(()=>{if(!busy)place();});
 const wait=t=>new Promise(r=>setTimeout(r,t));
 async function walk(w,from,d,to,via){if(still()){render();options();$('last').scrollIntoView({block:'start'});return;}
- busy=true;const me=++run,ok=()=>me===run,e=$('board').querySelectorAll('.chr')[w],sm={block:'nearest',behavior:'smooth'};$('roll').disabled=true;$('stage').scrollIntoView(sm);
+ busy=true;const me=++run,ok=()=>me===run,e=$('board').querySelectorAll('.chr')[w],sm={block:'nearest',behavior:'smooth'};ui();$('stage').scrollIntoView(sm);
  const big=$('bigdie');big.hidden=false;for(let k=0;k<9;k++){drawDie(k<8?1+(k*5+d)%6:d);big.innerHTML=$('die').outerHTML.replace('id="die"','');await wait(70);if(!ok())return;}
  await wait(450);if(!ok())return;$('board').querySelectorAll('.turn').forEach(x=>x.classList.remove('turn'));e.classList.add('walk');
  const go=async(x,y,t)=>{e.style.transition='transform '+t+'ms linear';put(e,x,y);await wait(t);};
  for(let c=from+1;c<=to&&ok();c++){const[x,y]=foot(c);await go(x,y,280);await wait(60);if(via&&c===5)await wait(400);}
- if(!ok())return;e.classList.remove('walk');await wait(250);if(!ok())return;big.hidden=true;$('roll').disabled=false;busy=false;render();options();$('last').scrollIntoView({block:'nearest',behavior:'smooth'});}
-function step(n){[...$('steps').children].forEach((e,i)=>{const on=n===1?i===0:n===2?i>0:false;e.classList.toggle('now',on);});}
+ if(!ok())return;e.classList.remove('walk');await wait(250);if(!ok())return;big.hidden=true;busy=false;render();options();$('last').scrollIntoView({block:'nearest',behavior:'smooth'});}
+// 画面の状態から、いまの手順・番の表示・操作バーの押せる/押せないをまとめて決める
+function ui(){const play=!!g&&!$('boardBox').hidden,fin=play&&done(),skip=play&&!!skipFrom,said=!!(pick||$('answer').value.trim()),cop=$('copied').textContent.startsWith('コピーしました'),copS=$('copiedSkip').textContent.startsWith('コピーしました');
+ const me=mine&&!busy,now=!play||(fin&&!me&&!busy)?0:!me?1:cop?4:said?3:2,li=[...$('steps').children];
+ li.forEach((e,i)=>{const on=i+1===now;e.classList.toggle('now',on);e.classList.toggle('done',i+1<now);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
+ document.body.classList.toggle('playing',play);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
+ const t=now===2||now===3?san(g.n[g.l[0]])+'：'+li[now-1].lastChild.textContent:$('who').textContent;if($('status').textContent!==t)$('status').textContent=t;
+ $('roll').disabled=busy||mine||fin;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=busy||!mine;$('copySkip').disabled=busy;
+ $('roll').classList.toggle('go',!me&&!(skip&&!copS));$('copy').classList.toggle('go',me&&!cop);$('copySkip').classList.toggle('go',skip&&!copS);$('copy').classList.toggle('ok',me&&cop);$('copySkip').classList.toggle('ok',skip&&copS);}
+let toastT=0;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2600);}
+$('answer').addEventListener('input',()=>{$('out').hidden=true;$('copied').textContent='';ui();});
 function render(){for(const i of['setup','bad','last','turn','boardBox','skipped'])$(i).hidden=true;
- step(mine?2:1);
  if(skipFrom){$('skipped').hidden=false;$('skipTitle').textContent=san(skippedName)+'の番を飛ばしました';}
  $('boardBox').hidden=false;board();
  const L=g.n.map((n,k)=>g.p[k]===G?san(n)+'：称号「'+title(k)+'」':'').filter(Boolean);$('now').hidden=!L.length;$('now').replaceChildren(...L.map(t=>{const e=document.createElement('li');e.textContent=t;return e;}));
@@ -259,9 +314,10 @@ function render(){for(const i of['setup','bad','last','turn','boardBox','skipped
   $('hint').textContent=x.deb?'この立場で、理由を付けて一言どうぞ。':'';$('hint').hidden=!(x.deb&&mine);$('prev').hidden=mine;
   $('answerBox').hidden=!mine;$('reasons').hidden=!(mine&&x.deb);$('answerLabel').textContent=x.deb?'その他の理由・言いたいこと（書かなくても可）':x.to===G?'今年の抱負':'一言';$('shareBox').hidden=!mine;}
  $('turn').hidden=mine&&!done();
- $('faceTurn').hidden=done();if(done()){$('who').textContent='全員ゴール。今年もよろしくお願いします。';$('roll').hidden=$('stuck').hidden=true;step(0);}
+ $('faceTurn').hidden=done();if(done()){$('who').textContent='全員ゴール。今年もよろしくお願いします。';$('roll').hidden=$('stuck').hidden=true;}
  else{const w=san(g.n[g.t]),alone=g.p.filter(x=>x<G).length<2;$('who').textContent='次は'+w+'の番';$('roll').hidden=false;$('roll').textContent=w+'のサイコロを振る';
- $('stuck').hidden=alone;$('stuck').open=false;if(!alone){const x=san(after());$('stuckTitle').textContent=w+'がしばらく来られないとき';$('stuckText').textContent='48時間ほど待っても動きがなければ、誰でも順番を先に進められます。'+w+'の駒はそのまま残り、次の周でまた振れます。';$('skip').textContent=w+'を飛ばして、'+x+'の番にする';}}}
+ $('stuck').hidden=alone;$('stuck').open=false;if(!alone){const x=san(after());$('stuckTitle').textContent=w+'がしばらく来られないとき';$('stuckText').textContent='48時間ほど待っても動きがなければ、誰でも順番を先に進められます。'+w+'の駒はそのまま残り、次の周でまた振れます。';$('skip').textContent=w+'を飛ばして、'+x+'の番にする';}}
+ ui();}
 function text(){const x=info(),a=[pick,$('answer').value.trim()].filter(Boolean).join('」\n「');return ['【一理あるすごろく】',`${san(x.w)}：出目${x.d}　${spot(x.from)} → ${spot(x.to)}${x.via?'（みかんで＋1）':''}`,x.th?'思考実験【'+x.th[0]+'】'+x.th[1]:'',(x.deb?`お題（${x.side}）：`:'')+x.text,a?'「'+a+'」':'',done()?'全員ゴールしました\n'+g.n.map((n,k)=>san(n)+'「'+title(k)+'」').join('\n'):'次は'+san(g.n[g.t]),link()].filter(Boolean).join('\n');}
 $('start').onclick=()=>{const n=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(n.length<2||n.length>15||new Set(n).size!==n.length||n.some(x=>x.length>20)){$('err').textContent='2〜15人、重複なし、1人20文字以内で入力してください。';$('edit').open=true;return;}
@@ -271,18 +327,18 @@ $('roll').onclick=()=>{if(busy)return;skipFrom=null;const w=g.t,d=dieFor(g),from
  pick='';optRun++;walk(w,from,d,to,via);};
 $('skip').onclick=()=>{const before=enc(g);skippedName=g.n[g.t];g.c++;nextTurn();skipFrom=before;mine=false;save();$('outSkip').hidden=true;$('copiedSkip').textContent='';render();$('skipped').scrollIntoView({block:'start'});};
 $('undo').onclick=()=>{g=dec(skipFrom);skipFrom=null;save();render();};
-async function copyTo(t,o,c){$(o).value=t;$(o).hidden=false;try{await navigator.clipboard.writeText(t);$(c).textContent='コピーしました。BANDに貼ってください。';}catch{$(o).focus();$(o).select();$(c).textContent='自動でコピーできませんでした。下の文を長押ししてコピーしてください。';}}
+async function copyTo(t,o,c){$(o).value=t;$(o).hidden=false;try{await navigator.clipboard.writeText(t);$(c).textContent='コピーしました。BANDに貼ってください。';}catch{$(o).focus();$(o).select();$(c).textContent='自動でコピーできませんでした。下の文を長押ししてコピーしてください。';}toast($(c).textContent);ui();}
 $('copy').onclick=()=>copyTo(text(),'out','copied');
 $('copySkip').onclick=()=>copyTo(['【一理あるすごろく】',san(skippedName)+'の番を飛ばしました（駒はそのまま）','次は'+san(g.n[g.t]),link()].join('\n'),'outSkip','copiedSkip');
 let pick='',optRun=0,optKey=null;
 // 理由の候補。取れないときは控えの文を出す
-function showOptions(list,note){$('optNote').textContent=note;$('opts').replaceChildren(...list.map(t=>{const e=document.createElement('button');e.type='button';e.className='opt';e.textContent=t;e.setAttribute('aria-pressed','false');e.onclick=()=>{pick=pick===t?'':t;for(const o of $('opts').children)o.setAttribute('aria-pressed',String(o.textContent===pick));$('out').hidden=true;$('copied').textContent='';};return e;}));}
-async function options(){const x=info();if(!x.deb)return;const me=++optRun,key=x.th?'t'+TH.indexOf(x.th):'c'+x.to,side=x.d%2?'pro':'con';pick='';$('more').hidden=!API;if(!API){showOptions(FB[key][x.d%2?0:1],'近いものを1つ選べます。もう一度押すと外れます。');return;}$('opts').replaceChildren();$('optNote').textContent='理由の候補を考えています…';$('more').disabled=true;
+function showOptions(list,note){$('optNote').textContent=note;$('opts').replaceChildren(...list.map(t=>{const e=document.createElement('button');e.type='button';e.className='opt';e.textContent=t;e.setAttribute('aria-pressed','false');e.onclick=()=>{pick=pick===t?'':t;for(const o of $('opts').children)o.setAttribute('aria-pressed',String(o.textContent===pick));$('out').hidden=true;$('copied').textContent='';ui();};return e;}));}
+async function options(){const x=info();if(!x.deb)return;ui();const me=++optRun,key=x.th?'t'+TH.indexOf(x.th):'c'+x.to,side=x.d%2?'pro':'con';pick='';$('more').hidden=!API;if(!API){showOptions(FB[key][x.d%2?0:1],'近いものを1つ選べます。もう一度押すと外れます。');return;}$('opts').replaceChildren();$('optNote').textContent='理由の候補を考えています…';$('more').disabled=true;
  let list=null;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:key,side}),signal:AbortSignal.timeout(15000)});if(r.ok)list=(await r.json()).options;}catch{}
  if(me!==optRun)return;$('more').disabled=false;if(list&&list.length)showOptions(list,'近いものを1つ選べます。もう一度押すと外れます。');else showOptions(FB[key][x.d%2?0:1],'新しい候補を出せなかったので、用意してある候補です。');}
 $('more').onclick=options;
-function load(){pick='';optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;step(0);const h=location.hash.slice(1);if(!h){for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();return;}
- try{const o=dec(h);if(!valid(o))throw 0;g=o;if(!done()&&g.p[g.t]===G)nextTurn();render();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;}}
+function load(){pick='';optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;const h=location.hash.slice(1);if(!h){for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();ui();return;}
+ try{const o=dec(h);if(!valid(o))throw 0;g=o;if(!done()&&g.p[g.t]===G)nextTurn();render();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;ui();}}
 addEventListener('hashchange',load);load();
 
 new MutationObserver(()=>{$('main').classList.toggle('play',!$('stage').hidden);if(!busy&&!$('stage').hidden)place();}).observe($('stage'),{attributes:true,attributeFilter:['hidden']});

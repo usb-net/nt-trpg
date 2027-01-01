@@ -139,6 +139,13 @@ details{border-top:1px solid var(--line)}
 
 @media(max-width:369px){#parade{--s:1.42}h1{font-size:34px}header{padding-top:36px}}
 @media(min-width:620px){#parade{--s:3}h1{font-size:46px}header{height:220px;padding-top:28px;background-size:2560px 220px}header p{margin-top:72px}.guide li{font-size:14px}}
+/* ドット文字を問題文・見出し・ボタンにも使う。理由の候補、入力欄、細かい注記は普通のフォントのまま */
+h2,h3,button:not(.opt):not(.cell),.topic,#scene,#move,.side,.guide li,.guide li.now,.guide li b,header p,#now,#parade .chr b,#parade em{font-family:Dot,var(--sans);font-weight:400}
+h2{font-size:21px}h3{font-size:17px}
+button:not(.opt):not(.cell){font-size:17px}button.sub:not(.opt){font-size:15px}
+.topic{font-size:22px;line-height:1.55}
+#scene{font-size:16px;line-height:1.75}
+#move{font-size:15px}.side{font-size:16px}#parade .chr b{font-size:16px}
 </style></head><body>
 <header><h1>一理あるすごろく</h1><br><p>賛成か反対かは、サイコロが決めます。</p></header>
 <main id="main">

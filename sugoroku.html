@@ -24,7 +24,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
 .note{font-size:14px;color:var(--sub)}
 #board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .cell{min-height:92px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12px;line-height:1.35;text-align:left;width:auto;display:flex;flex-direction:column;font-weight:700}
-.cell:hover{background:#fff}.cell span{color:var(--red);font-size:12px}.cell.event{background:var(--gold)}.cell.puzzle{background:#dfeadd}.cell.end{background:var(--red);color:#fff}.cell.end span{color:#fff}
+.cell:hover{background:#fff}.cell span{color:var(--red);font-size:12px}.cell.event{background:var(--gold)}.cell.puzzle{background:#dfeadd}#now{list-style:none;padding:10px 14px;font-size:14px}.cell.hen{background:#ece0ec}.cell.rifu{background:#f6dcd3}.cell.think{background:#e3e6ee}.cell.end{background:var(--red);color:#fff}.cell.end span{color:#fff}
 .cell.here{outline:3px solid var(--green)}
 .pcs{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto;padding-top:4px}
 .pc{min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;line-height:22px;text-align:center;padding:0 5px;max-width:100%;overflow:hidden;white-space:nowrap}
@@ -51,7 +51,7 @@ details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;
 <section id="last" class="panel stack" hidden>
 <p id="prev" class="note">前の人の結果</p>
 <div class="row"><div id="die" class="die" role="img"></div><div><p id="move"></p><span id="side" class="side"></span></div></div>
-<p id="topic" class="topic"></p><p id="hint" class="note"></p>
+<p id="scene" hidden></p><p id="topic" class="topic"></p><p id="hint" class="note"></p>
 <div id="answerBox"><label for="answer" id="answerLabel">一言</label><textarea id="answer" rows="2" maxlength="300"></textarea></div>
 <div id="shareBox" class="stack"><button id="copy">BANDに貼る文をコピー</button><p id="copied" class="note" role="status"></p><textarea id="out" rows="7" readonly hidden aria-label="BANDに貼る文"></textarea></div></section>
 
@@ -59,14 +59,28 @@ details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;
 
 <section id="turn" class="panel stack" hidden><h2 id="who"></h2><button id="roll">サイコロを振る</button><details id="stuck"><summary id="stuckTitle"></summary><p id="stuckText"></p><button id="skip" class="sub"></button></details></section>
 
-<section id="boardBox" hidden><p id="peek" class="note">マスを押すと、お題の全文が出ます。</p><div id="board"></div></section>
+<section id="boardBox" hidden><ul id="now" class="panel"></ul><p id="peek" class="note">マスを押すと、お題の全文が出ます。</p><div id="board"></div></section>
 
 
 </main>
 <script>
 const G=15;
-const S=[["スタート","スタート"],["寝正月","寝正月は、立派な正月行事である"],["大人のお年玉","お年玉は、大人ももらうべきだ"],["餅","餅は、正月以外にももっと食べるべきだ"],["初夢","二度寝で見た夢も、初夢に数えてよい"],["みかん +1","みかんで一息。1マス進む"],["あけおめ","「あけおめ」だけで、新年の挨拶は成立する"],["こたつ","こたつから出ないのは、合理的な判断だ"],["水平思考","水平思考の時間。斑が1問出題し、全員で解く"],["三日坊主","三日坊主は、三日続いたと誇ってよい"],["おみくじ","おみくじは、大吉が出るまで引いてよい"],["甘酒","甘酒で休憩。次の人に「今年もよろしく」と伝える"],["初日の出","初日の出は、写真で見てもご利益がある"],["福袋","福袋の中身は、先に教えてほしい"],["正月延長","正月は、あと一週間延ばすべきだ"],["ゴール","ゴール。今年の抱負を一言"]];
-const EV=[5,11],$=i=>document.getElementById(i);
+const S=[["スタート","スタート"],["寝正月","寝正月は、立派な正月行事である"],["大人のお年玉","お年玉は、大人ももらうべきだ"],["思考実験","思考実験。止まると9種類から1つ出る"],["変身","変身。話し方が変わり、次に振るまで続く"],["みかん +1","みかんで一息。1マス進む"],["あけおめ","「あけおめ」だけで、新年の挨拶は成立する"],["理不尽","理不尽な目に遭う。一言で反論する"],["水平思考","水平思考の時間。斑が1問出題し、全員で解く"],["思考実験","思考実験。止まると9種類から1つ出る"],["おみくじ","おみくじは、大吉が出るまで引いてよい"],["変身","変身。話し方が変わり、次に振るまで続く"],["理不尽","理不尽な目に遭う。一言で反論する"],["思考実験","思考実験。止まると9種類から1つ出る"],["正月延長","正月は、あと一週間延ばすべきだ"],["ゴール","ゴール。今年の抱負を一言"]];
+// [名前, 状況, 賛否を問う主張]
+const TH=[["便器のクモ","便器に住みついたクモを気の毒に思い、外に出してやった。翌日、クモは死んでいた。","それでも、助けたのは正しかった"],
+["功利の怪物","ケーキを食べると、誰よりも1000倍幸せになれる怪物がいる。","ケーキは全部、怪物に渡すべきだ"],
+["同じ幸せの世界","全員が同じものを「幸せ」と感じるよう教え込まれ、誰も疑わない世界がある。","その世界は、本当に幸せである"],
+["鍵のかかった部屋","会いたかった人と部屋で話していて、出たいと思わない。実は、外から鍵がかかっている。","この人は自由である"],
+["箱の中のカブトムシ","全員が箱を持ち、自分の箱の中しか見られない。全員が中身を「カブトムシ」と呼ぶ。","中身が別物でも、話は通じている"],
+["経験機械","望みどおりの人生を、本物としか思えない形で体験できる機械がある。","一生つながっているほうが得だ"],
+["ギュゲスの指輪","はめると透明になり、何をしても絶対にばれない指輪がある。","善人でも、いずれ悪用する"],
+["ビュリダンのロバ","同じ距離に同じ干し草が2つ。選ぶ理由がないロバは、迷ったまま餓死した。","このロバは、理屈の上では正しい"],
+["無知のヴェール","自分が金持ちか貧乏か、天才か凡人かを知らないまま、社会のルールを決める。","自分の立場を知らない人が決めるほうが、良いルールになる"]];
+const HE=["文末に「※諸説あります」を付ける","一人称が「当職」になる","三語以内で話す","必ず相手を褒めてから本題に入る","何でも天気予報のように伝える","文末に「と、猫が申しております」を付ける","嘘がつけなくなる","何でも裁判の証言のように話す"];
+const RI=["鞄に「重い」と説教された","こたつに「そろそろ出ていけ」と言われた","自動ドアに無視された","みかんに「皮のむき方が雑だ」と叱られた","自分の初夢に、自分だけ出てこなかった","目覚まし時計が先に二度寝した","おみくじに「人による」とだけ書いてあった","福袋に「あなたは選ばない」と断られた"];
+const TI=["二度寝の弁護人","異議の専門家","一理の発見者","前提を疑う者","定義の番人","例外を探す者","結論を急がない者","脱線の達人","沈黙の説得者","こたつの哲学者","但し書きの王","最後まで聞く人","仮説の収集家","逆張りの紳士","理屈の錬金術師"];
+const title=k=>TI[(g.i+k*4)%TI.length],henshin=k=>HE[(g.i+k*3+(g.p[k]===11?1:0))%HE.length];
+const HS=[4,11],RS=[7,12],TS=[3,9,13],EV=[5],$=i=>document.getElementById(i);
 let g=null,mine=false,skipFrom=null,skippedName="";
 // g={i:識別子,n:名前,p:位置,t:手番,c:通し番号,q:水平思考済み,l:[誰,出目,元,先,みかん経由,水平思考初回]}
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',DEF='斑發翠景蛍昏佑';
@@ -93,9 +107,9 @@ const done=()=>g.p.every(x=>x===G);
 function nextTurn(){if(done())return;do g.t=(g.t+1)%g.n.length;while(g.p[g.t]===G);}
 function save(){history.replaceState(null,'','#'+enc(g));}
 function drawDie(n){const on={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];$('die').replaceChildren(...Array.from({length:9},(_,i)=>{const e=document.createElement('i');if(on.includes(i))e.className='on';return e;}));$('die').classList.toggle('one',n===1);$('die').setAttribute('aria-label','出目 '+n);}
-function info(){const [w,d,from,to,via,first]=g.l,deb=![8,G,...EV].includes(to);return{w:g.n[w],d,from,to,via,deb,side:d%2?'賛成':'反対',text:to===8&&!first?'水平思考は出題済み。一息ついて次の人へ':S[to][1]};}
+function info(){const [w,d,from,to,via,first]=g.l,deb=![8,G,...EV,...HS,...RS].includes(to);const th=TS.includes(to)?TH[(g.i+w+from*3)%TH.length]:null;return{w:g.n[w],d,from,to,via,deb,th,side:d%2?'賛成':'反対',text:to===8&&!first?'水平思考は出題済み。一息ついて次の人へ':th?th[2]:HS.includes(to)?'変身：'+henshin(w):RS.includes(to)?RI[(g.i+w+from*3)%RI.length]+'。反論は？':to===G?'ゴール。称号「'+title(w)+'」を獲得。今年の抱負を一言':S[to][1]};}
 const spot=n=>n===0?'スタート':n===G?'ゴール':n+'マス目';
-function board(){const b=$('board');b.replaceChildren();S.forEach((s,i)=>{const r=Math.floor(i/4),e=document.createElement('button');e.type='button';e.className='cell'+(EV.includes(i)?' event':i===8?' puzzle':i===0||i===G?' end':'')+(g.l&&g.l[3]===i?' here':'');e.style.gridRow=r+1;e.style.gridColumn=r%2?4-i%4:i%4+1;
+function board(){const b=$('board');b.replaceChildren();S.forEach((s,i)=>{const r=Math.floor(i/4),e=document.createElement('button');e.type='button';e.className='cell'+(EV.includes(i)?' event':i===8?' puzzle':TS.includes(i)?' think':HS.includes(i)?' hen':RS.includes(i)?' rifu':i===0||i===G?' end':'')+(g.l&&g.l[3]===i?' here':'');e.style.gridRow=r+1;e.style.gridColumn=r%2?4-i%4:i%4+1;
  const n=document.createElement('span');n.textContent=i===0||i===G?'':i+(i%4===3?' ↓':r%2?' ←':' →');const t=document.createElement('div');t.textContent=s[0];const p=document.createElement('div');p.className='pcs';
  g.p.forEach((x,k)=>{if(x===i){const c=document.createElement('b');c.className='pc';c.textContent=g.n[k];p.append(c);}});
  e.append(n,t,p);e.onclick=()=>{$('peek').textContent=(i&&i<G?i+'：':'')+s[1];};b.append(e);});}
@@ -104,15 +118,16 @@ function render(){for(const i of['setup','bad','last','turn','boardBox','skipped
  step(mine?2:1);
  if(skipFrom){$('skipped').hidden=false;$('skipTitle').textContent=san(skippedName)+'の番を飛ばしました';}
  $('boardBox').hidden=false;board();
+ const L=g.n.map((n,k)=>g.p[k]===G?san(n)+'：称号「'+title(k)+'」':HS.includes(g.p[k])?san(n)+'：変身中（'+henshin(k)+'）':'').filter(Boolean);$('now').hidden=!L.length;$('now').replaceChildren(...L.map(t=>{const e=document.createElement('li');e.textContent=t;return e;}));
  if(g.l){const x=info();$('last').hidden=false;drawDie(x.d);$('move').textContent=san(x.w)+'：'+spot(x.from)+' → '+spot(x.to)+(x.via?'（みかんで＋1）':'');
-  $('side').hidden=!x.deb;$('side').textContent=x.side;$('side').className='side '+(x.d%2?'pro':'con');$('topic').textContent=x.text;
-  $('hint').textContent=x.deb?'この立場で一言どうぞ。無理のある主張ほど歓迎です。':'';$('hint').hidden=!(x.deb&&mine);$('prev').hidden=mine;
+  $('side').hidden=!x.deb;$('side').textContent=x.side;$('side').className='side '+(x.d%2?'pro':'con');$('scene').hidden=!x.th;$('scene').textContent=x.th?'【'+x.th[0]+'】'+x.th[1]:'';$('topic').textContent=x.text;
+  const hs=HS.includes(x.to);$('hint').textContent=x.deb?'この立場で一言どうぞ。無理のある主張ほど歓迎です。':hs?'次に振るまで続きます。このすごろくの発言だけで構いません。':'';$('hint').hidden=!(x.deb&&mine||hs);$('prev').hidden=mine;
   $('answerBox').hidden=!mine;$('shareBox').hidden=!mine;}
  $('turn').hidden=mine&&!done();
  if(done()){$('who').textContent='全員ゴール。今年もよろしくお願いします。';$('roll').hidden=$('stuck').hidden=true;step(0);}
  else{const w=san(g.n[g.t]),alone=g.p.filter(x=>x<G).length<2;$('who').textContent='次は'+w+'の番';$('roll').hidden=false;$('roll').textContent=w+'のサイコロを振る';
  $('stuck').hidden=alone;$('stuck').open=false;if(!alone){const x=san(after());$('stuckTitle').textContent=w+'がしばらく来られないとき';$('stuckText').textContent='48時間ほど待っても動きがなければ、誰でも順番を先に進められます。'+w+'の駒はそのまま残り、次の周でまた振れます。';$('skip').textContent=w+'を飛ばして、'+x+'の番にする';}}}
-function text(){const x=info(),a=$('answer').value.trim();return ['【一理あるすごろく】',`${san(x.w)}：出目${x.d}　${spot(x.from)} → ${spot(x.to)}${x.via?'（みかんで＋1）':''}`,(x.deb?`お題（${x.side}）：`:'')+x.text,a?'「'+a+'」':'',done()?'全員ゴールしました':'次は'+san(g.n[g.t]),link()].filter(Boolean).join('\n');}
+function text(){const x=info(),a=$('answer').value.trim();return ['【一理あるすごろく】',`${san(x.w)}：出目${x.d}　${spot(x.from)} → ${spot(x.to)}${x.via?'（みかんで＋1）':''}`,x.th?'思考実験【'+x.th[0]+'】'+x.th[1]:'',(x.deb?`お題（${x.side}）：`:'')+x.text,a?'「'+a+'」':'',done()?'全員ゴールしました\n'+g.n.map((n,k)=>san(n)+'「'+title(k)+'」').join('\n'):'次は'+san(g.n[g.t]),link()].filter(Boolean).join('\n');}
 $('start').onclick=()=>{const n=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(n.length<2||n.length>15||new Set(n).size!==n.length||n.some(x=>x.length>20)){$('err').textContent='2〜15人、重複なし、1人20文字以内で入力してください。';return;}
  g={i:crypto.getRandomValues(new Uint16Array(1))[0],n,p:n.map(()=>0),t:0,c:0,q:0,l:null};save();render();};

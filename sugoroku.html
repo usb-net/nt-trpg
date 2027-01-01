@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>一理あるすごろく</title>
+<style>
+:root{--ink:#33291f;--sub:#6b5a45;--red:#a92b22;--green:#2f5d43;--line:#d8c6a0;--paper:#fffdf7;--bg:#f6efe0;--gold:#fbe7c0;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif;padding:20px 14px 48px}
+main{max-width:640px;margin:auto}
+h1{font:800 30px/1.3 var(--serif);color:var(--red);text-wrap:balance}
+header p{color:var(--sub);font-size:14px;margin:2px 0 16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin-bottom:14px}
+h2{font:800 20px/1.4 var(--serif)}
+button{font:700 16px/1.4 inherit;font-family:inherit;min-height:48px;padding:10px 18px;border:0;border-radius:8px;background:var(--red);color:#fff;width:100%;cursor:pointer}
+button:hover{background:#8d2019}button:disabled{opacity:.5;cursor:default}
+button.sub{background:none;color:var(--sub);border:1px solid var(--line);font-size:14px;min-height:44px}button.sub:hover{background:var(--bg)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+textarea{width:100%;font:16px/1.6 inherit;font-family:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;resize:vertical}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.row{display:flex;gap:14px;align-items:center}.stack>*+*{margin-top:12px}
+.die{flex:none;width:60px;height:60px;border-radius:12px;background:#fff;border:2px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px}
+.die i{border-radius:50%;margin:1.5px}.die i.on{background:var(--ink)}.die.one i.on{background:var(--red)}
+.topic{font:800 21px/1.5 var(--serif);text-wrap:pretty}
+.side{display:inline-block;color:#fff;font-weight:700;border-radius:6px;padding:2px 12px}.pro{background:var(--red)}.con{background:var(--green)}
+.note{font-size:14px;color:var(--sub)}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cell{min-height:92px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:12px;line-height:1.35;text-align:left;width:auto;display:flex;flex-direction:column;font-weight:700}
+.cell:hover{background:#fff}.cell span{color:var(--red);font-size:12px}.cell.event{background:var(--gold)}.cell.puzzle{background:#dfeadd}.cell.end{background:var(--red);color:#fff}.cell.end span{color:#fff}
+.cell.here{outline:3px solid var(--green)}
+.pcs{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto;padding-top:4px}
+.pc{min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;line-height:22px;text-align:center;padding:0 5px;max-width:100%;overflow:hidden;white-space:nowrap}
+#peek{min-height:48px;margin:0 0 10px;font-size:14px}
+ul{padding-left:1.3em;font-size:14px}
+@media(min-width:600px){.cell{min-height:104px;font-size:14px}h1{font-size:38px}}
+</style></head><body><main>
+<header><h1>一理あるすごろく</h1><p>賛成か反対かは、サイコロが決めます。</p></header>
+
+<section id="setup" class="panel stack" hidden>
+<h2>参加者を決める</h2>
+<div><label for="names">名前（1行に1人、上から順番に振ります）</label><textarea id="names" rows="7"></textarea></div>
+<p id="err" class="note" role="alert"></p>
+<button id="start">この順番で始める</button></section>
+
+<section id="bad" class="panel stack" hidden><h2>リンクを読み取れませんでした</h2><p>途中で切れている可能性があります。BANDの最新のリンクを、もう一度開いてください。</p></section>
+
+<section id="last" class="panel stack" hidden>
+<div class="row"><div id="die" class="die" role="img"></div><div><p id="move"></p><span id="side" class="side"></span></div></div>
+<p id="topic" class="topic"></p><p id="hint" class="note"></p>
+<div id="answerBox"><label for="answer" id="answerLabel">一言</label><textarea id="answer" rows="2" maxlength="300"></textarea></div>
+<div id="shareBox" class="stack"><button id="copy">BANDに貼る文をコピー</button><p id="copied" class="note" role="status"></p><textarea id="out" rows="7" readonly hidden aria-label="BANDに貼る文"></textarea></div></section>
+
+<section id="turn" class="panel stack" hidden><h2 id="who"></h2><button id="roll">サイコロを振る</button><button id="skip" class="sub">48時間反応がないので飛ばす</button></section>
+
+<section id="boardBox" hidden><p id="peek" class="note">マスを押すと、お題の全文が出ます。</p><div id="board"></div></section>
+
+<section class="panel" style="margin-top:14px"><h2>遊び方</h2><ul>
+<li>自分の番が来たら、BANDの最新のリンクを開いてサイコロを振ります。</li>
+<li>奇数なら賛成、偶数なら反対の立場で一言。本心でなくて構いません。</li>
+<li>返しは1回まで。最後は「一理ある」で締めます。</li>
+<li>答えにくいお題はパスできます。順位はありません。</li></ul></section>
+</main>
+<script>
+const G=15;
+const S=[["スタート","スタート"],["寝正月","寝正月は、立派な正月行事である"],["大人のお年玉","お年玉は、大人ももらうべきだ"],["餅","餅は、正月以外にももっと食べるべきだ"],["初夢","二度寝で見た夢も、初夢に数えてよい"],["みかん +1","みかんで一息。1マス進む"],["あけおめ","「あけおめ」だけで、新年の挨拶は成立する"],["こたつ","こたつから出ないのは、合理的な判断だ"],["水平思考","水平思考の時間。斑が1問出題し、全員で解く"],["三日坊主","三日坊主は、三日続いたと誇ってよい"],["おみくじ","おみくじは、大吉が出るまで引いてよい"],["甘酒","甘酒で休憩。次の人に「今年もよろしく」と伝える"],["初日の出","初日の出は、写真で見てもご利益がある"],["福袋","福袋の中身は、先に教えてほしい"],["正月延長","正月は、あと一週間延ばすべきだ"],["ゴール","ゴール。今年の抱負を一言"]];
+const EV=[5,11],$=i=>document.getElementById(i);
+let g=null,mine=false;
+// g={i:識別子,n:名前,p:位置,t:手番,c:通し番号,q:水平思考済み,l:[誰,出目,元,先,みかん経由,水平思考初回]}
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function valid(o){const k=o&&Array.isArray(o.n)?o.n.length:0;return int(o?.i,0,2**32)&&int(k,2,15)&&o.n.every(x=>typeof x==='string'&&x&&x.length<=20)&&Array.isArray(o.p)&&o.p.length===k&&o.p.every(x=>int(x,0,G))&&int(o.t,0,k-1)&&int(o.c,0,99999)&&(o.l===null||Array.isArray(o.l)&&int(o.l[0],0,k-1)&&int(o.l[1],1,6)&&int(o.l[2],0,G)&&int(o.l[3],0,G));}
+// 同じリンクからは必ず同じ目が出る（振り直し防止）
+function dieFor(o){let h=(o.i^Math.imul(o.c+1,0x9E3779B1))>>>0;h=Math.imul(h^h>>>16,0x85EBCA6B);h=Math.imul(h^h>>>13,0xC2B2AE35);h=(h^h>>>16)>>>0;return h%6+1;}
+const done=()=>g.p.every(x=>x===G);
+function nextTurn(){if(done())return;do g.t=(g.t+1)%g.n.length;while(g.p[g.t]===G);}
+function save(){history.replaceState(null,'','#'+enc(g));}
+function drawDie(n){const on={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];$('die').replaceChildren(...Array.from({length:9},(_,i)=>{const e=document.createElement('i');if(on.includes(i))e.className='on';return e;}));$('die').classList.toggle('one',n===1);$('die').setAttribute('aria-label','出目 '+n);}
+function info(){const [w,d,from,to,via,first]=g.l,deb=![8,G,...EV].includes(to);return{w:g.n[w],d,from,to,via,deb,side:d%2?'賛成':'反対',text:to===8&&!first?'水平思考は出題済み。一息ついて次の人へ':S[to][1]};}
+const spot=n=>n===0?'スタート':n===G?'ゴール':n+'マス目';
+function board(){const b=$('board');b.replaceChildren();S.forEach((s,i)=>{const r=Math.floor(i/4),e=document.createElement('button');e.type='button';e.className='cell'+(EV.includes(i)?' event':i===8?' puzzle':i===0||i===G?' end':'')+(g.l&&g.l[3]===i?' here':'');e.style.gridRow=r+1;e.style.gridColumn=r%2?4-i%4:i%4+1;
+ const n=document.createElement('span');n.textContent=i===0||i===G?'':i+(i%4===3?' ↓':r%2?' ←':' →');const t=document.createElement('div');t.textContent=s[0];const p=document.createElement('div');p.className='pcs';
+ g.p.forEach((x,k)=>{if(x===i){const c=document.createElement('b');c.className='pc';c.textContent=g.n[k];p.append(c);}});
+ e.append(n,t,p);e.onclick=()=>{$('peek').textContent=(i&&i<G?i+'：':'')+s[1];};b.append(e);});}
+function render(){for(const i of['setup','bad','last','turn','boardBox'])$(i).hidden=true;
+ $('boardBox').hidden=false;board();
+ if(g.l){const x=info();$('last').hidden=false;drawDie(x.d);$('move').textContent=x.w+'：'+spot(x.from)+' → '+spot(x.to)+(x.via?'（みかんで＋1）':'');
+  $('side').hidden=!x.deb;$('side').textContent=x.side;$('side').className='side '+(x.d%2?'pro':'con');$('topic').textContent=x.text;
+  $('hint').textContent=x.deb?'この立場で一言どうぞ。無理のある主張ほど歓迎です。':'';$('hint').hidden=!x.deb;
+  $('answerBox').hidden=!mine;$('shareBox').hidden=!mine;}
+ $('turn').hidden=mine&&!done();
+ if(done()){$('who').textContent='全員ゴール。今年もよろしくお願いします。';$('roll').hidden=$('skip').hidden=true;}
+ else{$('who').textContent='次は '+g.n[g.t]+' の番';$('roll').hidden=$('skip').hidden=false;$('roll').textContent=g.n[g.t]+' としてサイコロを振る';$('skip').hidden=g.c===0||g.p.filter(x=>x<G).length<2;}}
+function text(){const x=info(),a=$('answer').value.trim();return ['【一理あるすごろく】',`${x.w}：出目${x.d}　${spot(x.from)} → ${spot(x.to)}${x.via?'（みかんで＋1）':''}`,(x.deb?`お題（${x.side}）：`:'')+x.text,a?'「'+a+'」':'',done()?'全員ゴールしました':'次は '+g.n[g.t],location.href].filter(Boolean).join('\n');}
+$('start').onclick=()=>{const n=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(n.length<2||n.length>15||new Set(n).size!==n.length||n.some(x=>x.length>20)){$('err').textContent='2〜15人、重複なし、1人20文字以内で入力してください。';return;}
+ g={i:crypto.getRandomValues(new Uint32Array(1))[0],n,p:n.map(()=>0),t:0,c:0,q:0,l:null};save();render();};
+$('roll').onclick=()=>{const w=g.t,d=dieFor(g),from=g.p[w];let to=Math.min(G,from+d),via=0,first=0;if(to===5){to=6;via=1;}if(to===8&&!g.q){g.q=1;first=1;}
+ g.p[w]=to;g.c++;g.l=[w,d,from,to,via,first];nextTurn();mine=true;save();$('answer').value='';$('copied').textContent='';$('out').hidden=true;
+ $('answerLabel').textContent=to===G?'今年の抱負':'一言';render();$('last').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};
+$('skip').onclick=()=>{g.c++;nextTurn();save();render();};
+$('copy').onclick=async()=>{const t=text();$('out').value=t;$('out').hidden=false;try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました。BANDに貼ってください。';}catch{$('out').focus();$('out').select();$('copied').textContent='自動でコピーできませんでした。下の文を長押ししてコピーしてください。';}};
+function load(){mine=false;const h=location.hash.slice(1);if(!h){for(const i of['bad','last','turn','boardBox'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';return;}
+ try{const o=dec(h);if(!valid(o))throw 0;g=o;if(!done()&&g.p[g.t]===G)nextTurn();render();}catch{for(const i of['setup','last','turn','boardBox'])$(i).hidden=true;$('bad').hidden=false;}}
+addEventListener('hashchange',load);load();
+</script></body></html>

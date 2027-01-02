@@ -245,6 +245,8 @@ h3{color:#d9c8ff}
 /* 24時間での自動移動の知らせ */
 #auto{margin-bottom:10px;padding:10px 12px;border:2px solid var(--cyan);border-radius:6px;background:var(--win);color:var(--ink);font:700 15px/1.6 var(--sans)}
 #limit{color:var(--ink)}
+/* 次の人に知らせる文。誰でも押せるが、振るボタンより目立たせない */
+button#call:not(.opt):not(.cell){min-height:44px;justify-self:start;align-self:flex-start;text-align:left}#copiedCall:empty{display:none}
 /* 立場：理由の候補と同じ「押し込めるボタン」。選ばれているほうは沈んで、その立場の色が付く */
 #sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:5px}
 #sides button{min-height:46px;padding:6px 8px;border:2px solid #a796ff;border-radius:10px;background:#5b46d9;color:#fff;font:700 17px/1.3 var(--sans)!important;box-shadow:0 5px 0 #37279f,0 7px 0 #060145;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -360,7 +362,7 @@ button.tkLink:not(.opt):not(.cell){justify-self:start;width:auto;min-height:36px
 
 <div id="stage" hidden><div id="bigdie" hidden></div><section id="boardBox" hidden><p id="auto" role="status" hidden></p><div id="board"></div><p id="race"></p><p id="peek" class="note">マスを押すと、お題の全文が出ます。</p><ul id="now" class="panel"></ul></section></div>
 
-<section id="turn" class="panel stack" hidden><div class="row"><div id="faceTurn" class="face" aria-hidden="true"></div><div id="whoBox"><h2 id="who"></h2><p id="left" class="note"></p></div></div><p id="limit" class="note"></p><details id="stuck"><summary id="stuckTitle"></summary><p id="stuckText"></p><button id="skip" class="sub"></button></details></section>
+<section id="turn" class="panel stack" hidden><div class="row"><div id="faceTurn" class="face" aria-hidden="true"></div><div id="whoBox"><h2 id="who"></h2><p id="left" class="note"></p></div></div><p id="limit" class="note"></p><button id="call" type="button" class="tkLink">次の人に知らせる文をコピー</button><p id="copiedCall" class="note" role="status"></p><textarea autocomplete="off" id="outCall" rows="3" readonly hidden aria-label="BANDに貼る、次の人に知らせる文"></textarea><details id="stuck"><summary id="stuckTitle"></summary><p id="stuckText"></p><button id="skip" class="sub"></button></details></section>
 
 <section id="last" class="panel stack" hidden>
 <p id="skipNote" role="status" hidden></p><p id="prev" class="note">前の人の結果</p>
@@ -513,7 +515,7 @@ function ui(){const play=!!g&&!$('boardBox').hidden,fin=play&&done(),told=play&&
  li.forEach((e,i)=>{const on=i+1===now;e.classList.toggle('now',on);e.classList.toggle('done',i+1<now);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
  document.body.classList.toggle('playing',play);$('propose').hidden=play&&busy;$('toTop').hidden=!play||busy;keep(cop);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
  const t=now===2||now===3?san(g.n[g.l[0]])+'：'+(fix?'立場を直し中':now===3?'コピーして貼る':info().ev?'イベント発生':li[now-1].lastChild.textContent):$('who').textContent;if($('status').textContent!==t)$('status').textContent=t;
- $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;
+ $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;$('call').hidden=fin||skip;$('call').disabled=busy;
  // 理由も自由記入も空なら、パスできることをボタンに出す（水平思考のマスは理由を求めないので対象外）
  if(me){const o=$('out'),t=text();if(o.value!==t)o.value=t;o.style.height='auto';o.style.height=o.scrollHeight+2+'px';}
  $('copy').textContent=me&&!said&&g.l[3]!==W&&!EVK[g.l[3]]?'空欄でパスしてコピー':'BANDに貼る文をコピー';
@@ -532,7 +534,7 @@ function setSide(pro){if(busy||!g||!g.l||!info().deb)return;if(!edit()){if(stale
  const x=info(),off=!x.none&&x.pro===pro,had=pick;g.l[4]=x.via?(off?0:1):(off?1:0);g.l[5]=off?0:+(pro!==!!(x.d%2));if(mine)save();$('copied').textContent='';stance(info());options(off?'':had);
  if(had&&!pick){if(off)$('sideNote').textContent='立場なしにしたので、選んだ理由も外しました。';else $('optNote').textContent='立場を変えたので、選んだ理由を外しました。';}ui();}
 $('sidePro').onclick=()=>setSide(true);$('sideCon').onclick=()=>setSide(false);
-function render(){for(const i of['setup','bad','last','turn','boardBox','skipped'])$(i).hidden=true;
+function render(){$('copiedCall').textContent='';$('outCall').hidden=true;for(const i of['setup','bad','last','turn','boardBox','skipped'])$(i).hidden=true;
  if(skipFrom){$('skipped').hidden=false;$('skipTitle').textContent=san(skippedName)+'の番を飛ばしました';}
  $('boardBox').hidden=false;board();const moved=auto.length&&!edit()&&!done();$('auto').hidden=!moved;if(moved)$('auto').textContent='24時間たったので、自動で'+san(g.n[g.t])+'の番に移りました（'+autoWho()+'は飛ばしました）。このまま振れます。';
  const L=order().filter(k=>g.p[k]===G);$('now').hidden=!L.length;$('now').replaceChildren(...L.map(k=>{const e=document.createElement('li'),b=document.createElement('b');b.textContent=g.r[k]?g.r[k]+'着':'ゴール';e.append(b,san(g.n[k])+'「'+title(k)+'」');if(g.r[k]===1)e.className='first';return e;}));
@@ -565,6 +567,11 @@ const nextMsg=()=>done()?'':'\n'+(again()?'次も':'次は')+san(g.n[g.t])+'の�
 $('copy').onclick=async()=>{tellSay();await copyTo(text(),'out','copied',nextMsg());if(fix&&$('copied').textContent.startsWith('コピーしました'))save();};
 $('copySkip').onclick=()=>{const a=!skipFrom;if(a){$('skipTitle').textContent='自動で'+san(g.n[g.t])+'の番に移りました';$('skipped').hidden=false;}
  return copyTo(['【ディベートすごろく】',a?'24時間たったので、'+autoWho()+'の番を自動で飛ばしました（駒はそのまま）':san(skippedName)+'の番を飛ばしました（駒はそのまま）',nextLine(),link()].join('\n'),'outSkip','copiedSkip',nextMsg());};
+// 番の人に声をかける文。誰でもコピーできる。先の番の記録があるときは、古いリンクを広めないように止める
+const passed=()=>{if(stale)return true;if(talk.key!==gameKey()||!talk.data)return false;const k=g.l?turnKey(g.l):'',c=talk.data[k];return(!g.l||!!c)&&Object.entries(talk.data).some(([i,d])=>i!==k&&d.say&&(!c||d.at>c.at));};
+$('call').onclick=()=>{if(busy||edit()||done())return;if(recheck()){toast('24時間たったので、次は'+san(g.n[g.t])+'の番に移りました。');return;}
+ if(passed()){toast('このリンクより先に進んでいます。BANDの最新のリンクを開いてください。');return;}
+ return copyTo(nextLine().replace(/^次も/,'次は')+'\n'+link(),'outCall','copiedCall').then(()=>{if($('copiedCall').textContent.startsWith('コピーしました'))$('outCall').hidden=true;});};
 // 書きかけをこの端末に残す。別の画面へ移ったり読み直したりしても、同じリンクなら続きから書ける。コピーできたら消す
 const DK='sugoroku:draft',forget=()=>{try{localStorage.removeItem(DK);}catch{}};
 function keep(cop){if(!g||!edit())return;if(cop){forget();return;}try{localStorage.setItem(DK,JSON.stringify({h:location.hash,e:enc(g),fix,fixFrom,prevL,autoLine,pick,a:$('answer').value,y:$('why').value,r:[...$('rebutOpts').children].findIndex(x=>x.getAttribute('aria-pressed')==='true')}));}catch{}}

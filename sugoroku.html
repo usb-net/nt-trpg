@@ -265,8 +265,9 @@ h3{color:#d9c8ff}
 .guide>#how{display:block;margin:0 0 14px auto}
 .playing .guide>#how{position:absolute;right:12px;top:5px;min-height:34px;margin:0;padding:4px 8px;font-size:13px!important}
 .playing #status{min-height:31px;padding-right:86px;font-size:min(20px,5.2vw)}
-#howBox{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:20px 18px 18px;border:2px solid var(--cyan);border-radius:8px;background:var(--win);color:var(--ink);overflow:auto}
-#howBox::backdrop{background:#060145cc}
+#toTop{justify-self:center;align-self:center;order:9;margin-top:6px}#topBox p{margin:12px 0 18px;line-height:1.7}#topBox button+button{margin-top:10px}#topGo{box-shadow:0 4px 0 var(--pink-d)}
+#howBox,#topBox{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:20px 18px 18px;border:2px solid var(--cyan);border-radius:8px;background:var(--win);color:var(--ink);overflow:auto}
+#howBox::backdrop,#topBox::backdrop{background:#060145cc}
 #howText{display:grid;gap:10px;margin:12px 0 18px;font:400 16px/1.7 var(--sans)}
 @media(min-width:1000px){.playing .guide>#how{position:static;order:3}.playing #status{padding-right:0;font-size:22px}}
 </style>
@@ -298,7 +299,7 @@ header p{font-weight:700;font-size:13.5px}.playing header p{font-size:12.5px;bac
 /* 枠：模様を減らし、線の太さと角丸をそろえる */
 .panel{border:2px solid var(--line);border-radius:var(--r);background:linear-gradient(#3a22a8,#3a22a8) 0 0/100% 10px no-repeat,var(--win);padding-top:26px}
 #now{padding-top:20px}
-textarea,#prize,#auto,#fixNote,#howBox,#toast,#bigdie,.die{border-radius:var(--r)}
+textarea,#prize,#auto,#fixNote,#howBox,#topBox,#toast,#bigdie,.die{border-radius:var(--r)}
 textarea{border:2px solid var(--line)}#out{border:2px dashed var(--edge-l)}
 /* ボタン：角丸8px・線2px・厚み4pxで共通。
    ピンク＝次に押す／紫＝選べる／立場の色やミント＝選択中（沈む）／破線＝いまは押せない */
@@ -376,8 +377,10 @@ button.tkLink:not(.opt):not(.cell){justify-self:start;width:auto;min-height:36px
 
 <details id="log" hidden><summary>これまでの一言</summary><div id="logList"></div></details>
 <p id="rules">奇数は賛成、偶数は反対から始まり、次の人が振るまで変えられます（立場なしも可）。本心でなくて構いません。返しは任意で1回までです。答えにくいお題は空欄でパスできます。24時間振らないと、自動で次の人の番に移ります。</p>
+<button id="toTop" type="button" class="tkLink" hidden>トップに戻る・最初からやり直す</button>
 <section id="propose"><h2>お題募集</h2><p>ディベートしてみたいお題や思考実験があれば、ぜひ教えてください。</p><a id="proposeLink" href="https://docs.google.com/forms/d/e/1FAIpQLSeHwXs5_7F7Of24jm5Gus_bXDaJZkL9pvi77gRK2zntvSzQag/viewform" target="_blank" rel="noopener">お題を投稿する</a></section>
 </main>
+<dialog id="topBox" aria-labelledby="topTitle"><h2 id="topTitle">トップに戻りますか？</h2><p id="topText"></p><button id="topGo" type="button">トップに戻る</button><button id="topNo" type="button" class="sub">このまま続ける</button></dialog>
 <dialog id="howBox" aria-labelledby="howTitle"><h2 id="howTitle">あそびかた</h2><div id="howText"></div><button id="howClose" type="button" class="sub">閉じる</button></dialog>
 <div id="toast" aria-hidden="true"></div>
 <div id="bar" hidden><button id="roll">サイコロを振る</button><button id="copy">BANDに貼る文をコピー</button><button id="copySkip" hidden>BANDに貼る文をコピー</button></div>
@@ -508,7 +511,7 @@ async function walk(w,from,d,to,via){if(still()){render();options();$('last').sc
 function ui(){const play=!!g&&!$('boardBox').hidden,fin=play&&done(),told=play&&!!auto.length&&!edit()&&!fin,skip=play&&(!!skipFrom||told),said=!!(pick||$('answer').value.trim()||$('why').value.trim()),cop=$('copied').textContent.startsWith('コピーしました'),copS=$('copiedSkip').textContent.startsWith('コピーしました');
  const me=edit()&&!busy,now=!play||(fin&&!me&&!busy)?0:!me?1:cop?4:said?3:2,li=[...$('steps').children];
  li.forEach((e,i)=>{const on=i+1===now;e.classList.toggle('now',on);e.classList.toggle('done',i+1<now);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
- document.body.classList.toggle('playing',play);$('propose').hidden=play&&busy;keep(cop);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
+ document.body.classList.toggle('playing',play);$('propose').hidden=play&&busy;$('toTop').hidden=!play||busy;keep(cop);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
  const t=now===2||now===3?san(g.n[g.l[0]])+'：'+(fix?'立場を直し中':now===3?'コピーして貼る':info().ev?'イベント発生':li[now-1].lastChild.textContent):$('who').textContent;if($('status').textContent!==t)$('status').textContent=t;
  $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;
  // 理由も自由記入も空なら、パスできることをボタンに出す（水平思考のマスは理由を求めないので対象外）
@@ -591,7 +594,7 @@ async function options(keep=''){const x=info();if(!x.deb)return;ui();const me=++
  let list=null;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:key,side}),signal:AbortSignal.timeout(15000)});if(r.ok)list=(await r.json()).options;}catch{}
  if(me!==optRun)return;$('more').disabled=false;if(list&&list.length)showOptions(list,'');else showOptions(own,'新しい候補を出せなかったので、用意してある候補です。');}
 $('more').onclick=()=>options();
-function load(){fix=false;$('answer').value='';$('why').value='';auto=[];autoLine='';$('copiedSkip').textContent='';$('outSkip').hidden=true;$('copied').textContent='';$('toast').classList.remove('on');pick='';reb='';prevL=null;optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;const h=location.hash.slice(1);if(!h){useBoard(20);for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();ui();return;}
+function load(){fix=false;$('answer').value='';$('why').value='';auto=[];autoLine='';$('copiedSkip').textContent='';$('outSkip').hidden=true;$('copied').textContent='';$('toast').classList.remove('on');pick='';reb='';prevL=null;optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;const h=location.hash.slice(1);if(!h){useBoard(20);for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('log').hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();ui();return;}
  try{const o=dec(h);useBoard(o.b);if(!valid(o))throw 0;g=o;seen();if(resume())return;if(!done()&&g.p[g.t]===G)nextTurn();expire();render();pull();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;ui();}}
 // ===== 投票・コメント・補足（Googleスプレッドシートに保存。つながらなくてもゲームは進められる） =====
 const TALK='https://script.google.com/macros/s/AKfycbw01uOrOkxkTQZDEi5pDf83R6znBgj65MeJ7iKl2W2zGpmwWkweKISaDUhFLfy6itWu/exec',talk={key:'',data:null,bad:!TALK,busy:false};
@@ -632,7 +635,12 @@ function howTo(){$('howText').replaceChildren(...($('aim').textContent+$('about'
 $('how').onclick=()=>{howTo();const d=$('howBox');d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0;};
 $('howClose').onclick=()=>{const d=$('howBox');d.close?d.close():d.removeAttribute('open');};
 $('howBox').onclick=e=>{if(e.target===$('howBox'))$('howClose').onclick();};
-useBoard(20);addEventListener('hashchange',load);load();
+useBoard(20);// トップに戻る。ゲームはリンクに入っているので消えない。同じメンバーと順番のまま、新しく始められる
+const shut=d=>d.close?d.close():d.removeAttribute('open');
+$('toTop').onclick=()=>{const d=$('topBox'),un=edit()&&!$('copied').textContent.startsWith('コピーしました');$('topText').textContent=(un?'まだコピーしていない内容があります。先にコピーしてBANDに貼ると、次の人へ渡せます。':'')+'このゲームは消えません。BANDの最新のリンクを開けば、いつでも続きから遊べます。トップからは、新しいゲームを最初から始められます。';d.showModal?d.showModal():d.setAttribute('open','');};
+$('topNo').onclick=()=>shut($('topBox'));$('topBox').onclick=e=>{if(e.target===$('topBox'))shut($('topBox'));};
+$('topGo').onclick=()=>{const n=g?[...g.n]:null;shut($('topBox'));history.pushState(null,'',location.pathname+location.search);load();if(n){$('names').value=n.join('\n');parade();}scrollTo(0,0);};
+addEventListener('hashchange',load);load();
 
 new MutationObserver(()=>{$('main').classList.toggle('play',!$('stage').hidden);if(!busy&&!$('stage').hidden)place();}).observe($('stage'),{attributes:true,attributeFilter:['hidden']});
 $('main').classList.toggle('play',!$('stage').hidden);place();

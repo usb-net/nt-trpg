@@ -259,7 +259,7 @@ h3{color:#d9c8ff}
 #fixNote{padding:10px 12px;border:2px solid #ffe65c;border-radius:6px;background:var(--deep);font:700 14.5px/1.65 var(--sans);color:var(--ink)}
 #fixStop{min-height:40px!important;padding:6px 12px}
 /* ゲームの説明と「あそびかた」 */
-#about{font:400 16px/1.8 var(--sans);color:var(--ink);text-wrap:pretty}.playing #about{display:none}
+#aim,#about{font:400 16px/1.8 var(--sans);color:var(--ink);text-wrap:pretty}.playing #aim,.playing #about{display:none}
 .guide{position:relative}
 #how{width:auto;min-height:40px;padding:6px 14px;font-size:14px!important;background:var(--win)}
 .guide>#how{display:block;margin:0 0 14px auto}
@@ -272,6 +272,7 @@ h3{color:#d9c8ff}
 </style></head><body>
 <header><h1>ディベートすごろく</h1><br><p>賛成か反対かは、まずサイコロが決めます。</p></header>
 <main id="main">
+<p id="aim">議論の勝敗を競うのではなく、普段とは異なる立場から考えたり、他の人の視点に触れたりすることを楽しむゲームです。</p>
 <p id="about">サイコロを振って進み、止まったマスのお題に賛成・反対・立場なしで一言。理由は候補から選ぶか、自分の言葉で書けます。答えにくいお題は空欄でパスできます。文をコピーしてBANDに貼ると、次の人の番です。24時間振らないと、自動で次の人に移ります。全員がゴールするまで続き、着順が付きます。</p>
 <section class="guide" aria-label="使い方"><button id="how" type="button" class="sub" aria-haspopup="dialog">あそびかた</button><p id="status" aria-live="polite" hidden></p><ol id="steps"><li><b>1</b>サイコロを振る</li><li><b>2</b>お題に一言</li><li><b>3</b>コピーしてBANDに貼る</li></ol></section>
 

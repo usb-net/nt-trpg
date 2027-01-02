@@ -352,7 +352,7 @@ button.tkLink:not(.opt):not(.cell){justify-self:start;width:auto;min-height:36px
 <ol id="parade"></ol>
 <p id="err" class="note" role="alert"></p>
 <button id="start">この順番で始める</button>
-<details id="edit"><summary>メンバーや順番を変える</summary><label for="names">1行に1人。上の行から順に振ります</label><textarea id="names" rows="7"></textarea></details></section>
+<details id="edit"><summary>メンバーや順番を変える</summary><label for="names">1行に1人。上の行から順に振ります</label><textarea autocomplete="off" id="names" rows="7"></textarea></details></section>
 
 <section id="bad" class="panel stack" hidden><h2>リンクを読み取れませんでした</h2><p>途中で切れている可能性があります。BANDの最新のリンクを、もう一度開いてください。</p></section>
 
@@ -365,13 +365,13 @@ button.tkLink:not(.opt):not(.cell){justify-self:start;width:auto;min-height:36px
 <div class="row"><div id="faceLast" class="face" aria-hidden="true"></div><div id="die" class="die" role="img"></div><div><p id="move"></p><p id="calc" hidden></p><p id="gap" class="note"></p></div></div>
 <div id="prize" hidden><b id="prizeRank"></b><span id="prizeName"></span></div>
 <p id="scene" hidden></p><p id="topic" class="topic"></p><details id="sceneMore" hidden><summary>状況をくわしく見る</summary><p id="sceneFull"></p></details><div id="sides" role="group" aria-label="立場" hidden><button id="sidePro" type="button">○ 賛成</button><button id="sideCon" type="button">× 反対</button></div><p id="sideNote" class="note" hidden></p><div id="fixBox" hidden><p id="fixNote" role="status"></p><button id="fixStop" type="button" class="sub">直すのをやめて元に戻す</button></div><p id="hint" class="note"></p>
-<div id="talk" hidden></div><div id="react" hidden><h3>見ている人も一言（任意）</h3><p class="note">押すとコピーされます。BANDのコメントに貼ってください。</p><div id="reactBtns"></div><p id="copiedRe" class="note" role="status"></p><textarea id="outRe" rows="2" readonly hidden aria-label="BANDに貼る一言"></textarea></div>
+<div id="talk" hidden></div><div id="react" hidden><h3>見ている人も一言（任意）</h3><p class="note">押すとコピーされます。BANDのコメントに貼ってください。</p><div id="reactBtns"></div><p id="copiedRe" class="note" role="status"></p><textarea autocomplete="off" id="outRe" rows="2" readonly hidden aria-label="BANDに貼る一言"></textarea></div>
 <div id="reasons"><h3 id="optTitle"></h3><div id="opts" class="pair"></div><p id="optNote" class="note" role="status"></p><button id="more" type="button" class="sub">別の候補を出す</button></div>
-<div id="answerBox"><label for="answer" id="answerLabel">一言</label><textarea id="answer" rows="2" maxlength="300"></textarea><div id="whyBox"><label for="why">何故なら……（任意。あとでも書けます）</label><textarea id="why" rows="2" maxlength="400"></textarea></div></div>
+<div id="answerBox"><label for="answer" id="answerLabel">一言</label><textarea autocomplete="off" id="answer" rows="2" maxlength="300"></textarea><div id="whyBox"><label for="why">何故なら……（任意。あとでも書けます）</label><textarea autocomplete="off" id="why" rows="2" maxlength="400"></textarea></div></div>
 <details id="rebut" hidden><summary id="rebutTitle"></summary><p id="rebutNote" class="note"></p><div id="rebutOpts" class="pair"></div></details>
-<div id="shareBox"><h3 id="outTitle">この文がコピーされます</h3><textarea id="out" rows="8" readonly aria-labelledby="outTitle"></textarea><p id="copied" class="note" role="status"></p></div></section>
+<div id="shareBox"><h3 id="outTitle">この文がコピーされます</h3><textarea autocomplete="off" id="out" rows="8" readonly aria-labelledby="outTitle"></textarea><p id="copied" class="note" role="status"></p></div></section>
 
-<section id="skipped" class="panel stack" hidden><h2 id="skipTitle"></h2><p class="note">順番が変わったことをBANDに知らせてください。</p><p id="copiedSkip" class="note" role="status"></p><textarea id="outSkip" rows="4" readonly hidden aria-label="BANDに貼る文"></textarea><button id="undo" class="sub">飛ばすのをやめて元に戻す</button></section>
+<section id="skipped" class="panel stack" hidden><h2 id="skipTitle"></h2><p class="note">順番が変わったことをBANDに知らせてください。</p><p id="copiedSkip" class="note" role="status"></p><textarea autocomplete="off" id="outSkip" rows="4" readonly hidden aria-label="BANDに貼る文"></textarea><button id="undo" class="sub">飛ばすのをやめて元に戻す</button></section>
 
 <details id="log" hidden><summary>これまでの一言</summary><div id="logList"></div></details>
 <p id="rules">奇数は賛成、偶数は反対から始まり、次の人が振るまで変えられます（立場なしも可）。本心でなくて構いません。返しは任意で1回までです。答えにくいお題は空欄でパスできます。24時間振らないと、自動で次の人の番に移ります。</p>
@@ -608,10 +608,10 @@ function tellSay(){if(!TALK)return;const x=info(),turn=turnKey(g.l),t=[pick,$('a
 // 1つの番の表示を作る。入力中の欄は作り直さない
 const cards={};
 function card(id,who,set){let c=cards[id];if(c&&c.set===set.join())return c;c=cards[id]={set:set.join(),el:EL('div','tk')};
- const say=c.say=EL('p','tkSay'),why=c.why=EL('p','tkWhy'),wb=c.wb=EL('button','tkLink'),wf=c.wf=EL('div','tkForm'),wl=EL('label','','何故なら……（'+san(who)+'本人の補足）'),wt=c.wt=EL('textarea'),ws=EL('button','sub','補足を保存');wb.type=ws.type='button';wt.rows=3;wt.maxLength=400;wl.append(wt);wf.append(wl,ws);wf.hidden=true;
+ const say=c.say=EL('p','tkSay'),why=c.why=EL('p','tkWhy'),wb=c.wb=EL('button','tkLink'),wf=c.wf=EL('div','tkForm'),wl=EL('label','','何故なら……（'+san(who)+'本人の補足）'),wt=c.wt=EL('textarea'),ws=EL('button','sub','補足を保存');wb.type=ws.type='button';wt.rows=3;wt.autocomplete='off';wt.maxLength=400;wl.append(wt);wf.append(wl,ws);wf.hidden=true;
  wb.onclick=()=>{wf.hidden=!wf.hidden;if(!wf.hidden){wt.value=c.cur||'';wt.focus();}};ws.onclick=async()=>{if(await send({kind:'why',turn:id,text:wt.value.trim()},ws)){wf.hidden=true;toast('補足を保存しました。');}};
  const vs=EL('div','tkVotes');c.v=set.map(t=>{const b=EL('button','sub'),n=EL('b');b.type='button';b.append(t,n);b.n=n;b.t=t;b.onclick=()=>send({kind:'vote',turn:id,text:b.getAttribute('aria-pressed')==='true'?'':t},b);vs.append(b);return b;});
- c.list=EL('ul','tkList');const f=EL('div','tkNew'),s=EL('select'),t=EL('input'),b=EL('button','sub','書き込む');b.type='button';t.type='text';t.maxLength=200;t.placeholder='コメント';t.setAttribute('aria-label','コメント');s.setAttribute('aria-label','名前');s.append(new Option('名前',''),...g.n.map(n=>new Option(n,n)));const me=store('sugoroku:me');if(g.n.includes(me))s.value=me;s.onchange=()=>store('sugoroku:me',s.value);
+ c.list=EL('ul','tkList');const f=EL('div','tkNew'),s=EL('select'),t=EL('input'),b=EL('button','sub','書き込む');b.type='button';t.type='text';t.autocomplete=s.autocomplete='off';t.maxLength=200;t.placeholder='コメント';t.setAttribute('aria-label','コメント');s.setAttribute('aria-label','名前');s.append(new Option('名前',''),...g.n.map(n=>new Option(n,n)));const me=store('sugoroku:me');if(g.n.includes(me))s.value=me;s.onchange=()=>store('sugoroku:me',s.value);
  const go=async()=>{if(!s.value){toast('名前を選んでください。');s.focus();return;}if(!t.value.trim()){t.focus();return;}if(await send({kind:'talk',turn:id,who:s.value,text:t.value.trim()},b))t.value='';};b.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go();}};
  f.append(s,t,b);c.el.append(say,why,wb,wf,EL('h3','','見ている人も一言（任意）'),vs,c.list,f);return c;}
 function fill(c,d,id){d=d||{votes:{},talk:[],why:'',my:''};const t=d.say&&d.say.text;c.say.hidden=!t;c.say.textContent=t?'「'+t.split('\n').join('」\n「')+'」':'';c.why.hidden=!d.why;c.why.textContent='何故なら……'+d.why;c.cur=d.why;c.wb.textContent=d.why?'本人が補足を直す':'本人が補足を書く';

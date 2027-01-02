@@ -326,7 +326,7 @@ button.sub,button.sub:not(.opt):not(.cell){background:var(--deep);color:var(--in
 .evName{display:block;font:700 22px/1.5 var(--sans);color:#ffe65c;padding:4px 8px;white-space:nowrap}
 @media(max-width:339px){.b20 .cell span{padding:0 2px;letter-spacing:-.04em}}
 /* お題募集 */
-#propose{order:10}#proposeLink{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:2px solid var(--edge-l);border-radius:var(--r);background:var(--deep);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}#proposeLink:hover{filter:brightness(1.15)}
+#propose{order:10;margin-top:44px;padding:14px 4px 0;border-top:1px solid #2c1f8a;text-align:center;font-size:13px;line-height:1.7;color:#a99be0}#propose h2{font-size:13px;font-weight:400;color:inherit}#propose p{text-wrap:balance;word-break:auto-phrase}#proposeLink{display:inline-block;padding:10px 12px;color:#c9b8ff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6a58cf}#proposeLink:hover{color:var(--ink)}
 @media(min-width:1000px){.b20 main.play{grid-template-columns:clamp(440px,calc((100vh - 50px)*.605),640px) minmax(0,400px)}.play #stage{grid-row:2/8}main.play{grid-template-rows:auto auto auto auto auto 1fr}}
 @media(prefers-reduced-motion:reduce){#start,#bar button.go,.pair .opt,#sides button{transition:none}}
 </style></head><body>
@@ -363,7 +363,7 @@ button.sub,button.sub:not(.opt):not(.cell){background:var(--deep);color:var(--in
 <section id="skipped" class="panel stack" hidden><h2 id="skipTitle"></h2><p class="note">順番が変わったことをBANDに知らせてください。</p><p id="copiedSkip" class="note" role="status"></p><textarea id="outSkip" rows="4" readonly hidden aria-label="BANDに貼る文"></textarea><button id="undo" class="sub">飛ばすのをやめて元に戻す</button></section>
 
 <p id="rules">奇数は賛成、偶数は反対から始まり、次の人が振るまで変えられます（立場なしも可）。本心でなくて構いません。返しは任意で1回までです。答えにくいお題は空欄でパスできます。24時間振らないと、自動で次の人の番に移ります。</p>
-<section id="propose" class="panel stack"><h2>お題募集</h2><p>ディベートしてみたいお題や思考実験があれば、ぜひ教えてください。</p><a id="proposeLink" href="https://docs.google.com/forms/d/e/1FAIpQLSeHwXs5_7F7Of24jm5Gus_bXDaJZkL9pvi77gRK2zntvSzQag/viewform" target="_blank" rel="noopener">お題を投稿する</a></section>
+<section id="propose"><h2>お題募集</h2><p>ディベートしてみたいお題や思考実験があれば、ぜひ教えてください。</p><a id="proposeLink" href="https://docs.google.com/forms/d/e/1FAIpQLSeHwXs5_7F7Of24jm5Gus_bXDaJZkL9pvi77gRK2zntvSzQag/viewform" target="_blank" rel="noopener">お題を投稿する</a></section>
 </main>
 <dialog id="howBox" aria-labelledby="howTitle"><h2 id="howTitle">あそびかた</h2><div id="howText"></div><button id="howClose" type="button" class="sub">閉じる</button></dialog>
 <div id="toast" aria-hidden="true"></div>

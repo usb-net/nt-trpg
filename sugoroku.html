@@ -245,17 +245,19 @@ h3{color:#d9c8ff}
 /* 24時間での自動移動の知らせ */
 #auto{margin-bottom:10px;padding:10px 12px;border:2px solid var(--cyan);border-radius:6px;background:var(--win);color:var(--ink);font:700 15px/1.6 var(--sans)}
 #limit{color:var(--ink)}
-/* 立場の切り替え：選ばれているほうだけを、その立場の色で塗る */
-#sides{display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:3px;border-radius:10px;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line)}
-#sides button{min-height:46px;padding:6px 8px;border-radius:8px;border:0;box-shadow:none;background:none;color:#b3a6ea;font:700 17px/1.3 var(--sans)}
-#sides button:active{transform:none}
-#sidePro[aria-checked=true]{background:var(--pro)!important;color:var(--dark)!important}
-#sideCon[aria-checked=true]{background:var(--con)!important;color:var(--dark)!important}
-#sides+#hint{margin-top:10px}
+/* 立場：理由の候補と同じ「押し込めるボタン」。選ばれているほうは沈んで、その立場の色が付く */
+#sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:5px}
+#sides button{min-height:46px;padding:6px 8px;border:2px solid #a796ff;border-radius:10px;background:#5b46d9;color:#fff;font:700 17px/1.3 var(--sans)!important;box-shadow:0 5px 0 #37279f,0 7px 0 #060145;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sides button:active{transform:translateY(4px);box-shadow:0 1px 0 #37279f}
+#sides button[aria-pressed=true]{transform:translateY(5px);border-color:#fff;color:var(--dark);box-shadow:inset 0 3px 0 #0000002e}
+#sidePro[aria-pressed=true]{background:var(--pro)}#sideCon[aria-pressed=true]{background:var(--con)}
+#sides button:disabled{cursor:not-allowed;opacity:1;filter:none}#sides button[aria-pressed=false]:disabled{background:none;border:1px dashed var(--line);color:#8f82cc;box-shadow:none}
+#last>#sideNote{margin-top:8px;font-size:13px}#last>#sideNote+*+#hint{margin-top:8px}
+@media(prefers-reduced-motion:reduce){#sides button{transition:none}}
 /* 前の人が立場を直す */
-#fixBox{display:grid;gap:4px}#fixBtn{min-height:46px}
+#fixBox{display:grid;gap:8px}
 #fixNote{padding:10px 12px;border:2px solid #ffe65c;border-radius:6px;background:var(--deep);font:700 14.5px/1.65 var(--sans);color:var(--ink)}
-#fixStop{margin-top:10px}#flipNote{font-size:13px}
+#fixStop{min-height:40px!important;padding:6px 12px}
 </style></head><body>
 <header><h1>一理あるすごろく</h1><br><p>賛成か反対かは、まずサイコロが決めます。</p></header>
 <main id="main">
@@ -276,18 +278,18 @@ h3{color:#d9c8ff}
 
 <section id="last" class="panel stack" hidden>
 <p id="prev" class="note">前の人の結果</p>
-<div class="row"><div id="faceLast" class="face" aria-hidden="true"></div><div id="die" class="die" role="img"></div><div><p id="move"></p><p id="calc" hidden></p><span id="side" class="side"></span><p id="flipNote" class="note" hidden>サイコロの立場から変更</p><p id="gap" class="note"></p></div></div>
+<div class="row"><div id="faceLast" class="face" aria-hidden="true"></div><div id="die" class="die" role="img"></div><div><p id="move"></p><p id="calc" hidden></p><p id="gap" class="note"></p></div></div>
 <div id="prize" hidden><b id="prizeRank"></b><span id="prizeName"></span></div>
-<p id="scene" hidden></p><p id="topic" class="topic"></p><details id="sceneMore" hidden><summary>状況をくわしく見る</summary><p id="sceneFull"></p></details><div id="fixBox" hidden><button id="fixBtn" type="button" class="sub"></button><p id="fixWhen" class="note"></p></div><p id="fixNote" role="status" hidden></p><div id="sides" role="radiogroup" aria-label="立場" hidden><button id="sidePro" type="button" role="radio">○ 賛成</button><button id="sideCon" type="button" role="radio">× 反対</button></div><p id="hint" class="note"></p>
+<p id="scene" hidden></p><p id="topic" class="topic"></p><details id="sceneMore" hidden><summary>状況をくわしく見る</summary><p id="sceneFull"></p></details><div id="sides" role="group" aria-label="立場" hidden><button id="sidePro" type="button">○ 賛成</button><button id="sideCon" type="button">× 反対</button></div><p id="sideNote" class="note" hidden></p><div id="fixBox" hidden><p id="fixNote" role="status"></p><button id="fixStop" type="button" class="sub">直すのをやめて元に戻す</button></div><p id="hint" class="note"></p>
 <div id="react" hidden><h3>見ている人も一言（任意）</h3><p class="note">押すとコピーされます。BANDのコメントに貼ってください。</p><div id="reactBtns"></div><p id="copiedRe" class="note" role="status"></p><textarea id="outRe" rows="2" readonly hidden aria-label="BANDに貼る一言"></textarea></div>
-<div id="reasons"><h3>ここからも選べます（どちらか1つ）</h3><div id="opts" class="pair"></div><p id="optNote" class="note" role="status"></p><button id="more" type="button" class="sub">別の候補を出す</button></div>
+<div id="reasons"><h3 id="optTitle"></h3><div id="opts" class="pair"></div><p id="optNote" class="note" role="status"></p><button id="more" type="button" class="sub">別の候補を出す</button></div>
 <div id="answerBox"><label for="answer" id="answerLabel">一言</label><textarea id="answer" rows="2" maxlength="300"></textarea></div>
 <details id="rebut" hidden><summary id="rebutTitle"></summary><p id="rebutNote" class="note"></p><div id="rebutOpts" class="pair"></div></details>
-<div id="shareBox"><h3 id="outTitle">この文がコピーされます</h3><textarea id="out" rows="8" readonly aria-labelledby="outTitle"></textarea><p id="copied" class="note" role="status"></p><button id="fixStop" type="button" class="sub" hidden>直すのをやめて元に戻す</button></div></section>
+<div id="shareBox"><h3 id="outTitle">この文がコピーされます</h3><textarea id="out" rows="8" readonly aria-labelledby="outTitle"></textarea><p id="copied" class="note" role="status"></p></div></section>
 
 <section id="skipped" class="panel stack" hidden><h2 id="skipTitle"></h2><p class="note">順番が変わったことをBANDに知らせてください。</p><p id="copiedSkip" class="note" role="status"></p><textarea id="outSkip" rows="4" readonly hidden aria-label="BANDに貼る文"></textarea><button id="undo" class="sub">飛ばすのをやめて元に戻す</button></section>
 
-<p id="rules">奇数は賛成、偶数は反対から始まり、次の人が振るまで切り替えられます。本心でなくて構いません。返しは任意で1回まで、最後は「一理ある」で締めます。答えにくいお題は空欄でパスできます。24時間振らないと、自動で次の人の番に移ります。</p>
+<p id="rules">奇数は賛成、偶数は反対から始まり、次の人が振るまで変えられます（立場なしも可）。本心でなくて構いません。返しは任意で1回まで、最後は「一理ある」で締めます。答えにくいお題は空欄でパスできます。24時間振らないと、自動で次の人の番に移ります。</p>
 </main>
 <div id="toast" aria-hidden="true"></div>
 <div id="bar" hidden><button id="roll">サイコロを振る</button><button id="copy">BANDに貼る文をコピー</button><button id="copySkip" hidden>BANDに貼る文をコピー</button></div>
@@ -312,7 +314,7 @@ const API='',FB={"c1": [["言った手前、やめにくくなるから", "誰�
 const TX={"f1": "好きなものは、最後に残すべきだ", "f2": "唐揚げのレモンは、聞かずにかけてよい", "f3": "カップ麺が一番うまいのは、深夜である", "z1": "朝型は、夜型より得をしている", "z2": "二度寝は、時間の無駄ではない", "z3": "目覚ましは、多くかけるほど起きられない", "w1": "何もしなかった休日こそ、正しい休日だ", "w2": "長い連休より、小分けの休みがよい", "w3": "仕事は、早く終わらせた人が損をする", "a1": "アニメは、一気見より毎週追うほうが楽しい", "a2": "歌の良さは、歌詞より曲で決まる", "a3": "ネタバレを見ても、面白さは減らない", "b1": "迷ったら、買うほうがよい", "b2": "便利な道具への課金は、節約である", "b3": "安い物の買い替えより、高い物を長く使うほうが得だ", "m1": "AIに作らせた物も、自分の作品である", "m2": "制作は、締め切りがないと完成しない", "c14": "AIが書いた謝罪文にも、誠意はある", "c2": "努力できることも、才能のうちである", "c6": "結果が同じなら、動機は問わなくてよい", "c4": "嘘をつかない人より、嘘が上手い人のほうが信頼できる", "c7": "知らないほうが幸せなことは、知らせるべきではない", "c10": "運も実力のうちである", "c12": "記憶をすべて失った人は、もう別人である", "c11": "全員が賛成した案は、疑ったほうがよい", "c1": "新年の抱負は、他人に宣言したほうが達成できる"},PL={"1": ["f1", "f2", "f3"], "4": ["z1", "z2", "z3"], "7": ["w1", "w2", "w3"], "9": ["a1", "a2", "a3"], "11": ["b1", "b2", "b3"], "14": ["m1", "m2", "c14"], "2": ["c2"], "6": ["c6", "c4", "c7"], "10": ["c10"], "12": ["c12", "c11", "c1"]};
 const TS=[3,13],EV=[5],$=i=>document.getElementById(i);
 let g=null,mine=false,skipFrom=null,skippedName="";
-// g={i:識別子,n:名前,p:位置,t:手番,c:通し番号,q:水平思考済み,r:着順（0は未ゴールか不明）,s:番が始まった時刻（2027年からの分。0は不明）,l:[誰,出目,元,先,みかん経由,水平思考初回。ほかのマスでは立場を切り替えたら1]}
+// g={i:識別子,n:名前,p:位置,t:手番,c:通し番号,q:水平思考済み,r:着順（0は未ゴールか不明）,s:番が始まった時刻（2027年からの分。0は不明）,l:[誰,出目,元,先,みかん経由,水平思考初回。ほかのマスでは立場を切り替えたら1。みかん経由の値が実際と逆なら「立場なし」]}
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',DEF='斑發翠景蛍昏佑';
 const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
@@ -345,7 +347,7 @@ const done=()=>g.p.every(x=>x===G);
 function nextTurn(){if(done())return;do g.t=(g.t+1)%g.n.length;while(g.p[g.t]===G);}
 function save(){history.replaceState(null,'','#'+enc(g));}
 function drawDie(n){const on={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];$('die').replaceChildren(...Array.from({length:9},(_,i)=>{const e=document.createElement('i');if(on.includes(i))e.className='on';return e;}));$('die').classList.toggle('one',n===1);$('die').setAttribute('aria-label','出目 '+n);}
-function info(l=g.l){const [w,d,from,to,via,first]=l,deb=![8,G,...EV].includes(to);const th=TS.includes(to)?TH[(g.i+w+from*3)%TH.length]:null,key=th?'t'+TH.indexOf(th):PL[to]?PL[to][(g.i+w+from)%PL[to].length]:'';const pro=!!(d%2)!==!!(deb&&first);return{key,w:g.n[w],d,pro,from,to,via,deb,th,side:pro?'賛成':'反対',text:to===8&&!first?'水平思考は出題済み。一息ついて次の人へ':th?th[2]:to===G?(g.r[w]?g.r[w]+'着で':'')+'ゴール！称号「'+title(w)+'」を獲得。今年の抱負を一言':TX[key]||S[to][1]};}
+function info(l=g.l){const [w,d,from,to,v4,first]=l,via=to===6&&from+d===5?1:0,deb=![8,G,...EV].includes(to);const th=TS.includes(to)?TH[(g.i+w+from*3)%TH.length]:null,key=th?'t'+TH.indexOf(th):PL[to]?PL[to][(g.i+w+from)%PL[to].length]:'';const none=!!(deb&&(v4?1:0)!==via),pro=!none&&!!(d%2)!==!!(deb&&first);return{key,w:g.n[w],d,pro,none,from,to,via,deb,th,side:none?'':pro?'賛成':'反対',text:to===8&&!first?'水平思考は出題済み。一息ついて次の人へ':th?th[2]:to===G?(g.r[w]?g.r[w]+'着で':'')+'ゴール！称号「'+title(w)+'」を獲得。今年の抱負を一言':TX[key]||S[to][1]};}
 const GA=' ＞ ',order=()=>g.n.map((n,k)=>k).sort((a,b)=>g.p[b]-g.p[a]||(g.r[a]||99)-(g.r[b]||99)||a-b);
 // 先頭から順に「1着 斑 ＞ 發 12 ＞ 翠・景 8」の形にする。同じマスの人はまとめる
 function race(){const out=[],at={};for(const k of order()){const p=g.p[k];if(p===G){out.push((g.r[k]?g.r[k]+'着 ':'ゴール ')+g.n[k]);continue;}if(at[p]===undefined){at[p]=out.length;out.push([p,[g.n[k]]]);}else out[at[p]][1].push(g.n[k]);}
@@ -389,18 +391,24 @@ function ui(){const play=!!g&&!$('boardBox').hidden,fin=play&&done(),told=play&&
  li.forEach((e,i)=>{const on=i+1===now;e.classList.toggle('now',on);e.classList.toggle('done',i+1<now);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
  document.body.classList.toggle('playing',play);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
  const t=now===2||now===3?san(g.n[g.l[0]])+'：'+(fix?'立場を直しています':li[now-1].lastChild.textContent):$('who').textContent;if($('status').textContent!==t)$('status').textContent=t;
- $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=!fix||cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;
+ $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;
  // 理由も自由記入も空なら、パスできることをボタンに出す（水平思考のマスは理由を求めないので対象外）
  if(me){const o=$('out'),t=text();if(o.value!==t)o.value=t;o.style.height='auto';o.style.height=o.scrollHeight+2+'px';}
  $('copy').textContent=me&&!said&&g.l[3]!==8?'空欄でパスしてコピー':'BANDに貼る文をコピー';
  $('roll').classList.toggle('go',(!me||(fix&&cop))&&!(skip&&!told&&!copS));$('copy').classList.toggle('go',me&&!cop);$('copySkip').classList.toggle('go',skip&&!told&&!copS);$('undo').hidden=told;$('copy').classList.toggle('ok',me&&cop);$('copySkip').classList.toggle('ok',skip&&copS);}
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),4000);}
 $('answer').addEventListener('input',()=>{$('copied').textContent='';ui();});
-function stance(x){const pick2=edit()&&x.deb;$('flipNote').hidden=!(x.deb&&!pick2&&x.pro!==!!(x.d%2));$('fixNote').hidden=!fix;if(fix)fixText();$('side').hidden=!x.deb||pick2;$('side').textContent=(x.pro?'○ ':'× ')+x.side;$('side').className='side '+(x.pro?'pro':'con');
- $('sides').hidden=!pick2;$('sidePro').setAttribute('aria-checked',String(x.pro));$('sideCon').setAttribute('aria-checked',String(!x.pro));
- $('hint').replaceChildren();if(x.deb){const b=document.createElement('b');b.textContent='「'+x.side+'」';b.className=x.pro?'p':'c';$('hint').append('このお題に',b,'の立場で理由を教えてください。');}$('hint').hidden=!pick2;}
-// 賛成・反対の切り替え。選んだ理由は立場に合わなくなるので外し、自由記入と一言返しは残す
-function setSide(pro){const x=info();if(!edit()||busy||!x.deb||x.pro===pro)return;const had=pick;g.l[5]=g.l[5]?0:1;if(mine)save();pick='';$('copied').textContent='';stance(info());options();if(had&&!API)$('optNote').textContent='立場を変えたので、選んだ理由を外しました。';ui();}
+const cands=x=>x.none?[...FB[x.key][0],...FB[x.key][1]]:FB[x.key][x.pro?0:1];
+function stance(x){const on=edit()&&x.deb,lock=!edit()&&(stale||!!skipFrom);$('sides').hidden=!x.deb;$('sideNote').hidden=!x.deb||fix;$('fixBox').hidden=!fix;if(fix)fixText();
+ for(const[id,v]of[['sidePro',!x.none&&x.pro],['sideCon',!x.none&&!x.pro]]){$(id).setAttribute('aria-pressed',String(v));$(id).disabled=lock;}
+ $('sideNote').textContent=edit()?(x.none?'いまは立場なしです。押すと選べます。':'押すと変えられます。もう一度押すと立場なし。'):stale?'このリンクより先に進んでいるので、立場は固定されています。BANDの最新のリンクを開いてください。':lock?'':(x.none?'立場なしです。':'')+san(x.w)+'本人は、'+san(g.n[g.t])+'が振るまで、押して直せます。';
+ $('optTitle').textContent='ここからも選べます（'+(x.none?'どれか':'どちらか')+'1つ）';
+ $('hint').replaceChildren();if(x.none)$('hint').append('このお題への意見を教えてください。');else if(x.deb){const b=document.createElement('b');b.textContent='「'+x.side+'」';b.className=x.pro?'p':'c';$('hint').append('このお題に',b,'の立場で理由を教えてください。');}$('hint').hidden=!on;}
+// 立場のボタン。押すと賛成・反対を変え、選ばれているほうをもう一度押すと「なし」になる。
+// 新しい立場の候補にない理由だけを外し、自由記入と一言返しは残す
+function setSide(pro){if(busy||!g||!g.l||!info().deb)return;if(!edit()){if(stale||skipFrom||recheck())return;startFix();}
+ const x=info(),off=!x.none&&x.pro===pro,had=pick;g.l[4]=x.via?(off?0:1):(off?1:0);g.l[5]=off?0:+(pro!==!!(x.d%2));if(mine)save();$('copied').textContent='';stance(info());options(had);
+ if(had&&!pick)$('optNote').textContent='立場を変えたので、選んだ理由を外しました。';ui();}
 $('sidePro').onclick=()=>setSide(true);$('sideCon').onclick=()=>setSide(false);
 function render(){for(const i of['setup','bad','last','turn','boardBox','skipped'])$(i).hidden=true;
  if(skipFrom){$('skipped').hidden=false;$('skipTitle').textContent=san(skippedName)+'の番を飛ばしました';}
@@ -410,15 +418,13 @@ function render(){for(const i of['setup','bad','last','turn','boardBox','skipped
  if(g.l){const x=info();$('last').hidden=false;drawDie(x.d);$('move').textContent=san(x.w)+'：'+spot(x.from)+' → '+spot(x.to);$('calc').textContent=calc(x);$('calc').hidden=!calc(x);
   const fin=x.to===G,me=g.l[0];$('gap').textContent=fin?'':place_(me);$('gap').hidden=fin;$('prize').hidden=!fin;$('prizeRank').textContent=g.r[me]?g.r[me]+'着':'ゴール';$('prizeName').textContent='称号「'+title(me)+'」';$('scene').hidden=!x.th;$('scene').textContent=x.th?x.th[3]:'';$('sceneMore').hidden=!x.th;$('sceneMore').open=false;$('sceneFull').textContent=x.th?'【'+x.th[0]+'】'+x.th[1]:'';$('topic').textContent=fin?'今年の抱負を一言':x.text;
   stance(x);$('prev').hidden=mine;
-  const can=!edit()&&x.deb&&!skipFrom;$('fixBox').hidden=!can;$('fixBtn').hidden=stale;if(can){$('fixBtn').textContent=san(x.w)+'の立場を「'+(x.pro?'× 反対':'○ 賛成')+'」に直す';
-   $('fixWhen').textContent=stale?'このリンクより先に進んでいるので、立場は固定されています。BANDの最新のリンクを開いてください。':san(x.w)+'本人用です。'+san(g.n[g.t])+'が振るまで直せます。';}
   $('react').hidden=edit();react(x);$('copiedRe').textContent='';$('outRe').hidden=true;if(mine)rebut();else $('rebut').hidden=true;$('answerBox').hidden=!edit();$('reasons').hidden=!(edit()&&x.deb);$('answerLabel').textContent=(x.deb?'自分の言葉でも書けます':x.to===G?'今年の抱負':'一言')+'（空欄でも進めます）';$('shareBox').hidden=!edit();$('outTitle').textContent=fix?'貼り直し用の文です':'この文がコピーされます';$('answer').placeholder=x.deb?'例：〜だから。あと一言だけでもOK':fin?'例：早寝早起き。一言だけでもOK':'例：いい問題でした。一言だけでもOK';}
  $('turn').hidden=edit()&&!done();
  $('faceTurn').hidden=done();$('left').textContent=done()?'':place_(g.t);if(done()){$('who').textContent='全員ゴール。今年もよろしくお願いします。';$('roll').hidden=$('stuck').hidden=$('limit').hidden=true;}
  else{const w=san(g.n[g.t]),alone=g.p.filter(x=>x<G).length<2;$('who').textContent='次は'+w+'の番';$('roll').hidden=false;$('roll').textContent=w+'のサイコロを振る';
  $('stuck').hidden=alone||g.s>0;$('limit').hidden=alone||!g.s;if(!alone&&g.s)$('limit').textContent=limit()+'までに振らないと、自動で'+san(after())+'の番に移ります（24時間ごと）。';$('stuck').open=false;if(!alone){const x=san(after());$('stuckTitle').textContent=w+'がしばらく来られないとき';$('stuckText').textContent='24時間待っても動きがなければ、誰でも順番を先に進められます。'+w+'の駒はそのまま残り、次の周でまた振れます。';$('skip').textContent=w+'を飛ばして、'+x+'の番にする';}}
  ui();}
-function text(){const x=info(),a=[pick,$('answer').value.trim()].filter(Boolean).join('」\n「');const now=info().side,skipped=fix&&auto.length?'（24時間たったので、'+autoWho()+'の番は自動で飛ばしました）':autoLine;return ['【一理あるすごろく】',fix?'【訂正】'+san(x.w)+(now===fixFrom?'が書き直しました':'の立場を「'+fixFrom+'」から「'+now+'」に直しました')+'。続きはこの投稿のリンクからお願いします':'',skipped,`${san(x.w)}：出目${x.d}　${spot(x.from)} → ${spot(x.to)}${calc(x)?'（'+calc(x)+'）':''}`,x.th?'思考実験【'+x.th[0]+'】'+x.th[3]:'',(x.deb?`お題（${x.side}）：`:'')+x.text,a?'「'+a+'」':'',reb,done()?'全員ゴールしました。みなさん、おつかれさまでした\n'+order().map(k=>(g.r[k]?g.r[k]+'着 ':'')+san(g.n[k])+'「'+title(k)+'」').join('\n'):'途中経過（ゴールは'+G+'）：'+race()+'\n'+nextLine(),link()].filter(Boolean).join('\n');}
+function text(){const x=info(),a=[pick,$('answer').value.trim()].filter(Boolean).join('」\n「');const now=nameOf(x),skipped=fix&&auto.length?'（24時間たったので、'+autoWho()+'の番は自動で飛ばしました）':autoLine;return ['【一理あるすごろく】',fix?'【訂正】'+san(x.w)+(now===fixFrom?'が書き直しました':x.none?'の立場を外しました':fixFrom==='立場なし'?'の立場を'+now+'にしました':'の立場を'+fixFrom+'から'+now+'に直しました')+'。続きはこの投稿のリンクからお願いします':'',skipped,`${san(x.w)}：出目${x.d}　${spot(x.from)} → ${spot(x.to)}${calc(x)?'（'+calc(x)+'）':''}`,x.th?'思考実験【'+x.th[0]+'】'+x.th[3]:'',(x.none?'お題：':x.deb?`お題（${x.side}）：`:'')+x.text,a?'「'+a+'」':'',reb,done()?'全員ゴールしました。みなさん、おつかれさまでした\n'+order().map(k=>(g.r[k]?g.r[k]+'着 ':'')+san(g.n[k])+'「'+title(k)+'」').join('\n'):'途中経過（ゴールは'+G+'）：'+race()+'\n'+nextLine(),link()].filter(Boolean).join('\n');}
 $('start').onclick=()=>{const n=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(n.length<2||n.length>15||new Set(n).size!==n.length||n.some(x=>x.length>20)){$('err').textContent='2〜15人、重複なし、1人20文字以内で入力してください。';$('edit').open=true;return;}
  g={i:crypto.getRandomValues(new Uint16Array(1))[0],n,p:n.map(()=>0),r:n.map(()=>0),s:clock(),t:0,c:0,q:0,l:null};save();render();};
@@ -441,22 +447,23 @@ const edit=()=>mine||fix;
 // この端末で見た、いちばん先の通し番号。古いリンクを開いたときに気付くために使う
 const seenKey=()=>'sugoroku:'+g.i+':'+g.n.join(',');
 function seen(force){try{const k=seenKey(),m=+localStorage.getItem(k)||0;stale=!force&&m>g.c;if(!stale)localStorage.setItem(k,g.c);}catch{stale=false;}}
-function fixText(){const t=info().side;$('fixNote').textContent=(t===fixFrom?'立場は「'+t+'」のままです。':'「'+fixFrom+'」から「'+t+'」に直しました。')+'理由を入れ直し（空欄でもOK）、コピーしてBANDに貼り直してください。';}
-$('fixBtn').onclick=()=>{if(busy||edit()||stale||recheck())return;const x=info();if(!x.deb)return;fixFrom=x.side;fixHash=location.hash;fix=true;pick='';reb='';$('answer').value='';$('copied').textContent='';render();setSide(!x.pro);$('last').scrollIntoView({block:'start'});};
+const nameOf=x=>x.none?'立場なし':'「'+x.side+'」';
+function fixText(){const t=nameOf(info());$('fixNote').textContent=(t===fixFrom?'立場は'+t+'のままです。':fixFrom+'から'+t+'に直しました。')+'理由を入れ直し（空欄でもOK）、コピーしてBANDに貼り直してください。';}
+function startFix(){fixFrom=nameOf(info());fixHash=location.hash;fix=true;pick='';reb='';$('answer').value='';$('copied').textContent='';render();$('last').scrollIntoView({block:'start'});}
 $('fixStop').onclick=()=>{history.replaceState(null,'',fixHash);load();scrollTo(0,0);};
-function react(x){$('reactBtns').replaceChildren();(x.to===G?['おめでとうございます','次は負けません']:x.deb?['一理ある','異議あり','その発想はなかった','自分は逆です']:['一理ある','その発想はなかった']).forEach(t=>{const e=document.createElement('button');e.type='button';e.className='sub';e.textContent=t;e.onclick=async()=>{await copyTo(san(g.n[g.l[0]])+'へ「'+t+'」','outRe','copiedRe');if($('copiedRe').textContent.startsWith('コピーしました'))$('outRe').hidden=true;};$('reactBtns').append(e);});}
+function react(x){$('reactBtns').replaceChildren();(x.to===G?['おめでとうございます','次は負けません']:x.none?['一理ある','異議あり','その発想はなかった']:x.deb?['一理ある','異議あり','その発想はなかった','自分は逆です']:['一理ある','その発想はなかった']).forEach(t=>{const e=document.createElement('button');e.type='button';e.className='sub';e.textContent=t;e.onclick=async()=>{await copyTo(san(g.n[g.l[0]])+'へ「'+t+'」','outRe','copiedRe');if($('copiedRe').textContent.startsWith('コピーしました'))$('outRe').hidden=true;};$('reactBtns').append(e);});}
 // 振った人が、ひとつ前の人へ一言返す欄。選ばなくても進める
 function rebut(){reb='';const x=prevL&&prevL[0]!==g.l[0]?info(prevL):null;$('rebut').hidden=!x;$('rebut').open=false;if(!x)return;
- $('rebutTitle').textContent='ひとつ前の'+san(x.w)+'に一言返す（任意）';$('rebutNote').textContent=x.deb?san(x.w)+'は「'+x.text+'」に'+x.side+'でした。選ぶと、貼る文に1行足します。':'選ぶと、貼る文に1行足します。';
- $('rebutOpts').replaceChildren(...['一理ある',...(x.deb?FB[x.key][x.pro?1:0]:[])].map((t,i)=>{const e=document.createElement('button');e.type='button';e.className='opt';e.textContent=t;e.setAttribute('aria-pressed','false');
+ $('rebutTitle').textContent='ひとつ前の'+san(x.w)+'に一言返す（任意）';$('rebutNote').textContent=x.deb?san(x.w)+'のお題は「'+x.text+'」'+(x.none?'':'で、'+x.side)+'でした。選ぶと、貼る文に1行足します。':'選ぶと、貼る文に1行足します。';
+ $('rebutOpts').replaceChildren(...['一理ある',...(x.deb&&!x.none?FB[x.key][x.pro?1:0]:[])].map((t,i)=>{const e=document.createElement('button');e.type='button';e.className='opt';e.textContent=t;e.setAttribute('aria-pressed','false');
   const line=san(x.w)+'へ'+(i?'（あえて'+(x.pro?'反対':'賛成')+'）':'')+'「'+t+'」';e.onclick=()=>{reb=reb===line?'':line;for(const o of $('rebutOpts').children)o.setAttribute('aria-pressed',String(o===e&&!!reb));$('copied').textContent='';ui();};return e;}));}
 let pick='',optRun=0,optKey=null;
 // 理由の候補。取れないときは控えの文を出す
-function showOptions(list,note){$('optNote').textContent=note;$('opts').replaceChildren(...list.map(t=>{const e=document.createElement('button');e.type='button';e.className='opt';e.textContent=t;e.setAttribute('aria-pressed','false');e.onclick=()=>{pick=pick===t?'':t;$('optNote').textContent=pick?'選びました。もう一度押すと外せます。':'';for(const o of $('opts').children)o.setAttribute('aria-pressed',String(o.textContent===pick));$('copied').textContent='';ui();};return e;}));}
-async function options(){const x=info();if(!x.deb)return;ui();const me=++optRun,key=x.key,side=x.pro?'pro':'con';pick='';$('more').hidden=!API;if(!API){showOptions(FB[key][x.pro?0:1],'');return;}$('opts').replaceChildren();$('optNote').textContent='理由の候補を考えています…';$('more').disabled=true;
+function showOptions(list,note){$('optNote').textContent=note;$('opts').replaceChildren(...list.map(t=>{const e=document.createElement('button');e.type='button';e.className='opt';e.textContent=t;e.setAttribute('aria-pressed',String(t===pick));e.onclick=()=>{pick=pick===t?'':t;$('optNote').textContent=pick?'選びました。もう一度押すと外せます。':'';for(const o of $('opts').children)o.setAttribute('aria-pressed',String(o.textContent===pick));$('copied').textContent='';ui();};return e;}));}
+async function options(keep=''){const x=info();if(!x.deb)return;ui();const me=++optRun,key=x.key,side=x.pro?'pro':'con';const own=cands(x);pick=own.includes(keep)?keep:'';$('more').hidden=!API;if(!API||x.none){showOptions(own,pick?'選びました。もう一度押すと外せます。':'');return;}$('opts').replaceChildren();$('optNote').textContent='理由の候補を考えています…';$('more').disabled=true;
  let list=null;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:key,side}),signal:AbortSignal.timeout(15000)});if(r.ok)list=(await r.json()).options;}catch{}
- if(me!==optRun)return;$('more').disabled=false;if(list&&list.length)showOptions(list,'');else showOptions(FB[key][x.pro?0:1],'新しい候補を出せなかったので、用意してある候補です。');}
-$('more').onclick=options;
+ if(me!==optRun)return;$('more').disabled=false;if(list&&list.length)showOptions(list,'');else showOptions(own,'新しい候補を出せなかったので、用意してある候補です。');}
+$('more').onclick=()=>options();
 function load(){fix=false;$('answer').value='';auto=[];autoLine='';$('copiedSkip').textContent='';$('outSkip').hidden=true;$('copied').textContent='';$('toast').classList.remove('on');pick='';reb='';prevL=null;optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;const h=location.hash.slice(1);if(!h){for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();ui();return;}
  try{const o=dec(h);if(!valid(o))throw 0;g=o;seen();if(!done()&&g.p[g.t]===G)nextTurn();expire();render();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;ui();}}
 addEventListener('hashchange',load);load();

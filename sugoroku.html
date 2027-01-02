@@ -555,14 +555,14 @@ async function copyTo(t,o,c,next=''){$(o).value=t;$(o).hidden=false;try{await na
 // 貼る文の最後に入れる、次の番の案内
 const again=()=>!skipFrom&&!auto.length&&g.l&&g.l[0]===g.t,nextLine=()=>again()?'次も'+san(g.n[g.t])+'の番です':'次は'+san(g.n[g.t])+'の番です';
 const nextMsg=()=>done()?'':'\n'+(again()?'次も':'次は')+san(g.n[g.t])+'の番です。';
-$('copy').onclick=async()=>{await copyTo(text(),'out','copied',nextMsg());if($('copied').textContent.startsWith('コピーしました'))tellSay();if(fix&&$('copied').textContent.startsWith('コピーしました'))save();};
+$('copy').onclick=async()=>{tellSay();await copyTo(text(),'out','copied',nextMsg());if(fix&&$('copied').textContent.startsWith('コピーしました'))save();};
 $('copySkip').onclick=()=>{const a=!skipFrom;if(a){$('skipTitle').textContent='自動で'+san(g.n[g.t])+'の番に移りました';$('skipped').hidden=false;}
  return copyTo(['【ディベートすごろく】',a?'24時間たったので、'+autoWho()+'の番を自動で飛ばしました（駒はそのまま）':san(skippedName)+'の番を飛ばしました（駒はそのまま）',nextLine(),link()].join('\n'),'outSkip','copiedSkip',nextMsg());};
 // 書きかけをこの端末に残す。別の画面へ移ったり読み直したりしても、同じリンクなら続きから書ける。コピーできたら消す
 const DK='sugoroku:draft',forget=()=>{try{localStorage.removeItem(DK);}catch{}};
 function keep(cop){if(!g||!edit())return;if(cop){forget();return;}try{localStorage.setItem(DK,JSON.stringify({h:location.hash,e:enc(g),fix,fixFrom,prevL,autoLine,pick,a:$('answer').value,y:$('why').value,r:[...$('rebutOpts').children].findIndex(x=>x.getAttribute('aria-pressed')==='true')}));}catch{}}
 function resume(){let d;try{d=JSON.parse(localStorage.getItem(DK));}catch{}if(!d||d.h!==location.hash||stale||!g.l||(g.s&&clock()-g.s>=DAY))return false;
- try{const o=dec(d.e);if(!valid(o))return false;g=o;}catch{return false;}fix=!!d.fix;mine=!fix;fixFrom=d.fixFrom||'';fixHash=location.hash;prevL=d.prevL||null;autoLine=d.autoLine||'';$('answer').value=d.a||'';$('why').value=d.y||'';render();options(d.pick||'');
+ try{const o=dec(d.e);if(!valid(o))return false;g=o;}catch{return false;}fix=!!d.fix;mine=!fix;fixFrom=d.fixFrom||'';fixHash=location.hash;prevL=d.prevL||null;autoLine=d.autoLine||'';$('answer').value=d.a||'';$('why').value=d.y||'';render();options(d.pick||'');ui();
  if(mine&&d.r>=0&&$('rebutOpts').children[d.r])$('rebutOpts').children[d.r].click();if(d.a||d.pick||d.y)toast('書きかけの内容を戻しました。');$('last').scrollIntoView({block:'start'});pull();return true;}
 let prevL=null,reb='',fix=false,fixFrom='',fixHash='',stale=false;
 // 前の人が、次の人が振る前に立場を直すモード（fix）。mine と同じ記入画面を使う

@@ -342,6 +342,9 @@ button.tkLink:not(.opt):not(.cell){justify-self:start;width:auto;min-height:36px
 .tk button:disabled{opacity:.6}#whyBox{margin-top:8px}
 #log{border-top:0;padding:0 4px;order:8}#log>summary{font-size:15px;color:var(--ink)}#logList{display:grid;gap:22px;padding:8px 0}#logList section{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line)}#logList h3{font-size:15px}#logList .tk h3{display:none}.tkTopic{font-size:14px;line-height:1.6;color:#d5c8ff}
 /* お題募集 */
+/* トップページの一覧：掲示板のログのように、番ごとの一言を流して見せる */
+#past{order:9;margin-top:28px;min-width:0}#past h2{font-size:18px;margin-bottom:8px}.pg{border-top:1px solid var(--line);padding:4px 0}.pg:last-child{border-bottom:1px solid var(--line)}.pg>summary{padding:10px 2px;font-size:15px;line-height:1.6;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}.pgGo{display:inline-block;padding:10px 2px;color:var(--cyan);font-size:15px;text-underline-offset:3px}.pgRank{font-size:14px;line-height:1.7;color:#ffe65c;overflow-wrap:anywhere}
+.pgLog{list-style:none;margin:0;padding:0 0 10px;display:grid;gap:6px}.pgLog li{padding:8px 10px;border-radius:var(--r);background:var(--deep);font-size:14.5px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}.pgLog b{color:var(--cyan);margin-right:8px}.pgLog p{margin:0}.pgLog .s{color:var(--ink);font-weight:700;font-size:14.5px}.pgLog .q{color:#d5c8ff;font-size:13.5px}.pgLog .w{color:#e6dcff;padding-left:8px;border-left:2px solid var(--edge-l)}.pgLog .v{color:#ffe65c;font-size:13px}.pgLog .c{margin-top:2px;font-size:14px}
 #propose{order:10;margin-top:44px;padding:14px 4px 0;border-top:1px solid #2c1f8a;text-align:center;font-size:13px;line-height:1.7;color:#a99be0}#propose h2{font-size:13px;font-weight:400;color:inherit}#propose p{text-wrap:balance;word-break:auto-phrase}#proposeLink{display:inline-block;padding:10px 12px;color:#c9b8ff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6a58cf}#proposeLink:hover{color:var(--ink)}
 @media(min-width:1000px){.b20 main.play{grid-template-columns:clamp(440px,calc((100vh - 50px)*.605),640px) minmax(0,400px)}.play #log{grid-column:2}.play #stage{grid-row:2/9}main.play{grid-template-rows:auto auto auto auto auto auto 1fr}}
 @media(prefers-reduced-motion:reduce){#start,#bar button.go,.pair .opt,#sides button{transition:none}}
@@ -381,6 +384,7 @@ button.tkLink:not(.opt):not(.cell){justify-self:start;width:auto;min-height:36px
 <details id="log" hidden><summary>これまでの一言</summary><div id="logList"></div></details>
 <p id="rules">奇数は賛成、偶数は反対から始まり、次の人が振るまで変えられます（立場なしも可）。本心でなくて構いません。返しは任意で1回までです。答えにくいお題は空欄でパスできます。24時間振らないと、自動で次の人の番に移ります。</p>
 <button id="toTop" type="button" class="tkLink" hidden>トップに戻る・最初からやり直す</button>
+<section id="past" hidden><h2>これまでのすごろく</h2><div id="pastList"></div></section>
 <section id="propose"><h2>お題募集</h2><p>ディベートしてみたいお題や思考実験があれば、ぜひ教えてください。</p><a id="proposeLink" href="https://docs.google.com/forms/d/e/1FAIpQLSeHwXs5_7F7Of24jm5Gus_bXDaJZkL9pvi77gRK2zntvSzQag/viewform" target="_blank" rel="noopener">お題を投稿する</a></section>
 </main>
 <dialog id="topBox" aria-labelledby="topTitle"><h2 id="topTitle">トップに戻りますか？</h2><p id="topText"></p><button id="topGo" type="button">トップに戻る</button><button id="topNo" type="button" class="sub">このまま続ける</button></dialog>
@@ -514,7 +518,7 @@ async function walk(w,from,d,to,via){if(still()){render();options();$('last').sc
 function ui(){const play=!!g&&!$('boardBox').hidden,fin=play&&done(),told=play&&!!auto.length&&!edit()&&!fin,skip=play&&(!!skipFrom||told),said=!!(pick||$('answer').value.trim()||$('why').value.trim()),cop=$('copied').textContent.startsWith('コピーしました'),copS=$('copiedSkip').textContent.startsWith('コピーしました');
  const me=edit()&&!busy,now=!play||(fin&&!me&&!busy)?0:!me?1:cop?4:said?3:2,li=[...$('steps').children];
  li.forEach((e,i)=>{const on=i+1===now;e.classList.toggle('now',on);e.classList.toggle('done',i+1<now);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
- document.body.classList.toggle('playing',play);$('propose').hidden=play&&busy;$('toTop').hidden=!play||busy;keep(cop);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
+ document.body.classList.toggle('playing',play);$('propose').hidden=play&&busy;$('toTop').hidden=!play||busy;$('past').hidden=play||!past.length;if(!play)pastPull();keep(cop);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
  const t=now===2||now===3?san(g.n[g.l[0]])+'：'+(fix?'立場を直し中':now===3?'コピーして貼る':info().ev?'イベント発生':li[now-1].lastChild.textContent):$('who').textContent;if($('status').textContent!==t)$('status').textContent=t;
  $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;$('call').hidden=fin||skip;$('call').disabled=busy;
  // 理由も自由記入も空なら、パスできることをボタンに出す（水平思考のマスは理由を求めないので対象外）
@@ -607,6 +611,15 @@ function load(){fix=false;$('answer').value='';$('why').value='';auto=[];autoLin
 // ===== 投票・コメント・補足（Googleスプレッドシートに保存。つながらなくてもゲームは進められる） =====
 const TALK='https://script.google.com/macros/s/AKfycbw01uOrOkxkTQZDEi5pDf83R6znBgj65MeJ7iKl2W2zGpmwWkweKISaDUhFLfy6itWu/exec',talk={key:'',data:null,bad:!TALK,busy:false};
 const EL=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+// トップページの「これまでのすごろく」。取れないときは何も出さない
+let past=[],pastAt=0;
+async function pastPull(){if(!TALK||Date.now()-pastAt<3e4)return;pastAt=Date.now();try{const r=await fetch(TALK,{method:'POST',credentials:'omit',body:JSON.stringify({kind:'list',game:'all',dev:dev()}),signal:AbortSignal.timeout(20000)}),j=await r.json();if(!j.ok||!Array.isArray(j.games))return;past=j.games;pastDraw();$('past').hidden=!$('boardBox').hidden||!past.length;}catch{}}
+function pastDraw(){const open=[...$('pastList').children].map(e=>e.open&&e.k);$('pastList').replaceChildren(...past.map((x,i)=>{const d=EL('details','pg'),t=new Date(x.at);d.k=x.at;d.open=open.length?open.includes(x.at):!i;let o=null;try{o=x.h?dec(x.h):null;}catch{}const fin=!!o&&o.p.every(v=>v===(o.b===20?20:15));
+ d.append(EL('summary','',(t.getMonth()+1)+'月'+t.getDate()+'日からの回（'+(fin?'全員ゴール':'進行中')+'・'+x.turns.length+'手）'));
+ if(fin)d.append(EL('p','pgRank',o.n.map((n,k)=>[o.r[k]||99,n]).sort((a,b)=>a[0]-b[0]).map(([r,n])=>(r<99?r+'着 ':'')+san(n)).join('　')));
+ if(o){const a=EL('a','pgGo',fin?'結果の画面を開く':'いまの盤面を開く');a.href='#'+x.h;d.append(a);}
+ const l=EL('ul','pgLog');l.append(...x.turns.map(y=>{const e=EL('li'),h=EL('p');h.append(EL('b','',san(y.who)),y.tile+(y.side?'（'+y.side+'）':''));e.append(h);if(y.topic)e.append(EL('p','q',y.topic));e.append(EL('p',y.text?'s':'q',y.text?'「'+y.text.split('\n').join('」\n「')+'」':'（一言なし）'));if(y.why)e.append(EL('p','w','何故なら……'+y.why));
+  const v=Object.entries(y.votes).filter(z=>z[1]).map(z=>z[0]+' '+z[1]).join('　');if(v)e.append(EL('p','v',v));for(const c of y.talk){const p=EL('p','c');p.append(EL('b','',c.who),c.text);e.append(p);}return e;}));d.append(l);return d;}));}
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch{}return v||'';};
 let devId='';const dev=()=>devId||(devId=store('sugoroku:dev'))||(devId=store('sugoroku:dev',[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('')));
 // ゲームと番の目印。立場を直しても、番を飛ばしても変わらない
@@ -619,7 +632,7 @@ setInterval(pull,3e4);document.addEventListener('visibilitychange',()=>{if(!docu
 // 送る。失敗したら知らせて、書いた文はそのまま残す
 async function send(body,btn){if(btn)btn.disabled=true;try{await ask(body);return true;}catch(e){toast(e.message&&!/fetch|JSON|abort|timed|signal|Load/i.test(e.message)?e.message:'保存できませんでした。少し待ってから試してください。');return false;}finally{if(btn)btn.disabled=false;}}
 // コピーできたときに、本人の一言も保存する（失敗してもゲームには影響しない）
-function tellSay(){if(!TALK)return;const x=info(),turn=turnKey(g.l),t=[pick,$('answer').value.trim()].filter(Boolean).join('\n'),y=$('why').value.trim();ask({kind:'say',turn,say:{who:x.w,tile:S[x.to][0],topic:x.ev||x.to===G?'':x.text,side:x.side,text:t}}).then(()=>y?ask({kind:'why',turn,text:y}):0).catch(()=>{});}
+function tellSay(){if(!TALK)return;const x=info(),turn=turnKey(g.l),t=[pick,$('answer').value.trim()].filter(Boolean).join('\n'),y=$('why').value.trim();ask({kind:'say',turn,say:{who:x.w,tile:S[x.to][0],topic:x.ev||x.to===G?'':x.text,side:x.deb?x.side:'',text:t,h:enc(g),c:g.c}}).then(()=>y?ask({kind:'why',turn,text:y}):0).catch(()=>{});}
 // 1つの番の表示を作る。入力中の欄は作り直さない
 const cards={};
 function card(id,who,set){let c=cards[id];if(c&&c.set===set.join())return c;c=cards[id]={set:set.join(),el:EL('div','tk')};

@@ -16,6 +16,7 @@ var SHEET = "記録";
 var HEAD = ["日時", "ゲーム", "番", "種別", "名前", "端末", "内容", "ID"];
 var VOTES = ["一理ある", "異議あり", "その発想はなかった", "自分は逆です", "おめでとうございます", "次は負けません", "いい展開", "やられました"];
 var MAX_ROWS = 20000;
+var MAX_LIST = 20;
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -75,6 +76,29 @@ function state_(game, dev) {
   return { ok: true, turns: turns };
 }
 
+// トップページ用：これまでのすごろくを新しい順にまとめる。端末の目印は返さない
+function list_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get("list");
+  if (hit) return JSON.parse(hit);
+  var sh = sheet_(), n = sh.getLastRow() - 1, games = {};
+  if (n > 0) sh.getRange(2, 1, n, HEAD.length).getValues().forEach(function (r) {
+    var at = r[0] instanceof Date ? r[0].getTime() : 0, k = String(r[1]), g = games[k] || (games[k] = { game: k, at: at, last: at, h: "", c: -1 });
+    if (String(r[3]) !== "say") return;
+    g.last = at;
+    try { var s = JSON.parse(raw_(r[6])); if (s.h && s.c >= g.c) { g.h = s.h; g.c = s.c; } } catch (e) {}
+  });
+  var out = Object.keys(games).map(function (k) { return games[k]; }).sort(function (a, b) { return b.last - a.last; }).slice(0, MAX_LIST).map(function (g) {
+    var t = state_(g.game, "").turns;
+    return { at: g.at, h: g.h, turns: Object.keys(t).map(function (id) {
+      var x = t[id], s = x.say;
+      return s && { at: x.at, who: s.who, tile: s.tile, topic: s.topic, side: s.side, text: s.text, why: x.why, votes: x.votes, talk: x.talk.map(function (c) { return { who: c.who, text: c.text }; }) };
+    }).filter(Boolean).sort(function (a, b) { return a.at - b.at; }) };
+  }).filter(function (g) { return g.turns.length; });
+  var o = { ok: true, games: out }, body = JSON.stringify(o);
+  if (body.length < 30000) cache.put("list", body, 300);
+  return o;
+}
+
 function doGet() {
   return json_({ ok: true });
 }
@@ -85,6 +109,7 @@ function doPost(e) {
     var b = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     var game = String(b.game || ""), dev = String(b.dev || ""), turn = String(b.turn || ""), kind = String(b.kind || "");
     if (!/^[\w-]{3,40}$/.test(game) || !/^[\w-]{8,40}$/.test(dev)) return json_({ ok: false, error: "リンクを読み取れませんでした" });
+    if (kind === "list") return json_(list_());
     if (kind === "get") return json_(state_(game, dev));
     if (!/^[\d.]{5,40}$/.test(turn)) return json_({ ok: false, error: "リンクを読み取れませんでした" });
     var who = text_(b.who, 20).replace(/\n/g, " "), text = "", key = "";
@@ -99,7 +124,8 @@ function doPost(e) {
     else if (kind === "del") text = text_(b.text, 12);
     else if (kind === "say") {
       var s = b.say || {};
-      text = JSON.stringify({ who: text_(s.who, 20), tile: text_(s.tile, 30), topic: text_(s.topic, 120), side: s.side === "賛成" || s.side === "反対" ? s.side : "", text: text_(s.text, 340) });
+      text = JSON.stringify({ who: text_(s.who, 20), tile: text_(s.tile, 30), topic: text_(s.topic, 120), side: s.side === "賛成" || s.side === "反対" ? s.side : "", text: text_(s.text, 340),
+        h: /^[\w.~-]{5,1500}$/.test(String(s.h || "")) ? String(s.h) : "", c: Math.max(0, Math.min(1023, Math.floor(Number(s.c)) || 0)) });
     } else return json_({ ok: false, error: "不明な操作です" });
     lock.waitLock(10000);
     var cache = CacheService.getScriptCache(), rk = "r_" + dev, cnt = Number(cache.get(rk)) || 0;
@@ -110,6 +136,7 @@ function doPost(e) {
     sh.appendRow([new Date(), game, turn, kind, safe_(who), dev, safe_(text), key]);
     SpreadsheetApp.flush();
     cache.remove("g_" + game);
+    cache.remove("list");
     return json_(state_(game, dev));
   } catch (err) {
     return json_({ ok: false, error: "保存できませんでした。少し待ってから試してください" });

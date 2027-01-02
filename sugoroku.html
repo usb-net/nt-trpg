@@ -481,8 +481,8 @@ $('more').onclick=()=>options();
 function load(){fix=false;$('answer').value='';auto=[];autoLine='';$('copiedSkip').textContent='';$('outSkip').hidden=true;$('copied').textContent='';$('toast').classList.remove('on');pick='';reb='';prevL=null;optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;const h=location.hash.slice(1);if(!h){for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();ui();return;}
  try{const o=dec(h);if(!valid(o))throw 0;g=o;seen();if(!done()&&g.p[g.t]===G)nextTurn();expire();render();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;ui();}}
 // あそびかた：トップの説明文をそのまま使い、1文ずつ改行して見せる
-$('howText').replaceChildren(...$('about').textContent.match(/[^。]+。/g).map(t=>{const e=document.createElement('p');e.textContent=t;return e;}));
-$('how').onclick=()=>{const d=$('howBox');d.showModal?d.showModal():d.setAttribute('open','');};
+$('howText').replaceChildren(...($('aim').textContent+$('about').textContent).match(/[^。]+。/g).map(t=>{const e=document.createElement('p');e.textContent=t;return e;}));
+$('how').onclick=()=>{const d=$('howBox');d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0;};
 $('howClose').onclick=()=>{const d=$('howBox');d.close?d.close():d.removeAttribute('open');};
 $('howBox').onclick=e=>{if(e.target===$('howBox'))$('howClose').onclick();};
 addEventListener('hashchange',load);load();

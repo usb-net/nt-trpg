@@ -492,7 +492,7 @@ async function walk(w,from,d,to,via){if(still()){render();options();$('last').sc
 function ui(){const play=!!g&&!$('boardBox').hidden,fin=play&&done(),told=play&&!!auto.length&&!edit()&&!fin,skip=play&&(!!skipFrom||told),said=!!(pick||$('answer').value.trim()),cop=$('copied').textContent.startsWith('コピーしました'),copS=$('copiedSkip').textContent.startsWith('コピーしました');
  const me=edit()&&!busy,now=!play||(fin&&!me&&!busy)?0:!me?1:cop?4:said?3:2,li=[...$('steps').children];
  li.forEach((e,i)=>{const on=i+1===now;e.classList.toggle('now',on);e.classList.toggle('done',i+1<now);if(on)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
- document.body.classList.toggle('playing',play);$('propose').hidden=play&&(busy||(edit()&&!cop));$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
+ document.body.classList.toggle('playing',play);$('propose').hidden=play&&busy;keep(cop);$('status').hidden=!play;$('bar').hidden=!play||(fin&&!mine);if(!play)return;
  const t=now===2||now===3?san(g.n[g.l[0]])+'：'+(fix?'立場を直し中':now===3?'コピーして貼る':info().ev?'イベント発生':li[now-1].lastChild.textContent):$('who').textContent;if($('status').textContent!==t)$('status').textContent=t;
  $('roll').disabled=busy||mine||fin||(fix&&!cop);$('fixStop').hidden=cop;$('copy').hidden=skip;$('copySkip').hidden=!skip;$('copy').disabled=!me;$('copySkip').disabled=busy;
  // 理由も自由記入も空なら、パスできることをボタンに出す（水平思考のマスは理由を求めないので対象外）
@@ -546,6 +546,12 @@ const nextMsg=()=>done()?'':'\n'+(again()?'次も':'次は')+san(g.n[g.t])+'の�
 $('copy').onclick=async()=>{await copyTo(text(),'out','copied',nextMsg());if(fix&&$('copied').textContent.startsWith('コピーしました'))save();};
 $('copySkip').onclick=()=>{const a=!skipFrom;if(a){$('skipTitle').textContent='自動で'+san(g.n[g.t])+'の番に移りました';$('skipped').hidden=false;}
  return copyTo(['【ディベートすごろく】',a?'24時間たったので、'+autoWho()+'の番を自動で飛ばしました（駒はそのまま）':san(skippedName)+'の番を飛ばしました（駒はそのまま）',nextLine(),link()].join('\n'),'outSkip','copiedSkip',nextMsg());};
+// 書きかけをこの端末に残す。別の画面へ移ったり読み直したりしても、同じリンクなら続きから書ける。コピーできたら消す
+const DK='sugoroku:draft',forget=()=>{try{localStorage.removeItem(DK);}catch{}};
+function keep(cop){if(!g||!edit())return;if(cop){forget();return;}try{localStorage.setItem(DK,JSON.stringify({h:location.hash,e:enc(g),fix,fixFrom,prevL,autoLine,pick,a:$('answer').value,r:[...$('rebutOpts').children].findIndex(x=>x.getAttribute('aria-pressed')==='true')}));}catch{}}
+function resume(){let d;try{d=JSON.parse(localStorage.getItem(DK));}catch{}if(!d||d.h!==location.hash||stale||!g.l||(g.s&&clock()-g.s>=DAY))return false;
+ try{const o=dec(d.e);if(!valid(o))return false;g=o;}catch{return false;}fix=!!d.fix;mine=!fix;fixFrom=d.fixFrom||'';fixHash=location.hash;prevL=d.prevL||null;autoLine=d.autoLine||'';$('answer').value=d.a||'';render();options(d.pick||'');
+ if(mine&&d.r>=0&&$('rebutOpts').children[d.r])$('rebutOpts').children[d.r].click();if(d.a||d.pick)toast('書きかけの内容を戻しました。');$('last').scrollIntoView({block:'start'});return true;}
 let prevL=null,reb='',fix=false,fixFrom='',fixHash='',stale=false;
 // 前の人が、次の人が振る前に立場を直すモード（fix）。mine と同じ記入画面を使う
 const edit=()=>mine||fix;
@@ -555,7 +561,7 @@ function seen(force){try{const k=seenKey(),m=+localStorage.getItem(k)||0;stale=!
 const nameOf=x=>x.none?'立場なし':'「'+x.side+'」';
 function fixText(){const t=nameOf(info());$('fixNote').textContent=(t===fixFrom?'立場は'+t+'のままです。':fixFrom+'から'+t+'に直しました。')+(info().none?'一言':'理由')+'を入れ直し（空欄でもOK）、コピーしてBANDに貼り直してください。';}
 function startFix(){fixFrom=nameOf(info());fixHash=location.hash;fix=true;pick='';reb='';$('answer').value='';$('copied').textContent='';render();$('last').scrollIntoView({block:'start'});}
-$('fixStop').onclick=()=>{history.replaceState(null,'',fixHash);load();scrollTo(0,0);};
+$('fixStop').onclick=()=>{forget();history.replaceState(null,'',fixHash);load();scrollTo(0,0);};
 function react(x){$('reactBtns').replaceChildren();(x.to===G?['おめでとうございます','次は負けません']:x.ev?['いい展開','やられました']:x.none?['一理ある','異議あり','その発想はなかった']:x.deb?['一理ある','異議あり','その発想はなかった','自分は逆です']:['一理ある','その発想はなかった']).forEach(t=>{const e=document.createElement('button');e.type='button';e.className='sub';e.textContent=t;e.onclick=async()=>{await copyTo(san(g.n[g.l[0]])+'へ「'+t+'」','outRe','copiedRe');if($('copiedRe').textContent.startsWith('コピーしました'))$('outRe').hidden=true;};$('reactBtns').append(e);});}
 // 振った人が、ひとつ前の人へ一言返す欄。選ばなくても進める
 function rebut(){reb='';const x=prevL&&prevL[0]!==g.l[0]?info(prevL):null;$('rebut').hidden=!x;$('rebut').open=false;if(!x)return;
@@ -570,7 +576,7 @@ async function options(keep=''){const x=info();if(!x.deb)return;ui();const me=++
  if(me!==optRun)return;$('more').disabled=false;if(list&&list.length)showOptions(list,'');else showOptions(own,'新しい候補を出せなかったので、用意してある候補です。');}
 $('more').onclick=()=>options();
 function load(){fix=false;$('answer').value='';auto=[];autoLine='';$('copiedSkip').textContent='';$('outSkip').hidden=true;$('copied').textContent='';$('toast').classList.remove('on');pick='';reb='';prevL=null;optRun++;busy=false;run++;$('stage').hidden=true;mine=false;skipFrom=null;const h=location.hash.slice(1);if(!h){useBoard(20);for(const i of['bad','last','turn','boardBox','skipped'])$(i).hidden=true;$('setup').hidden=false;$('names').value='斑\n發\n翠\n景\n蛍\n昏\n佑';parade();ui();return;}
- try{const o=dec(h);useBoard(o.b);if(!valid(o))throw 0;g=o;seen();if(!done()&&g.p[g.t]===G)nextTurn();expire();render();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;ui();}}
+ try{const o=dec(h);useBoard(o.b);if(!valid(o))throw 0;g=o;seen();if(resume())return;if(!done()&&g.p[g.t]===G)nextTurn();expire();render();}catch{for(const i of['setup','last','turn','boardBox','skipped'])$(i).hidden=true;$('bad').hidden=false;ui();}}
 // あそびかた：トップの説明文をそのまま使い、1文ずつ改行して見せる
 const EVHOW='イベントマスでは、止まるとすぐに効果が起きます。相手は自動の抽選で決まり、ゴールした人は選ばれません。移動した先では、お題もイベントも起きません。みかん＝自分が1マス進む。入れ替え＝誰かと場所を交換する。おすそ分け＝自分と誰かが1マスずつ進む。救済措置＝最下位の一人が2マス進む。';
 function howTo(){$('howText').replaceChildren(...($('aim').textContent+$('about').textContent+(G===20?EVHOW:'')).match(/[^。]+。/g).map(t=>{const e=document.createElement('p');e.textContent=t;return e;}));}howTo();
